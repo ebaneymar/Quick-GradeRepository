@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#174738"><title>Blank answer sheets · QuickGrade</title><style>
+:root{font:16px/1.5 'Century Gothic',Avenir,system-ui,sans-serif;color:#17332c;background:#f4f6f2;--green:#174738;--soft:#deeae1;--rule:#cad6ce;--muted:#51675b;--gold:#ffda65}*{box-sizing:border-box}
+body{margin:0}button,a,select,input{font:inherit}a{color:var(--green)}header{position:relative;border-bottom:1px solid var(--rule);background:#fff}header>div,main,footer{width:min(1160px,calc(100% - 40px));margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:72px}
+.wordmark{font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.055em;display:inline-flex;align-items:center;gap:10px}.emblem{width:36px;height:36px;background:var(--green);color:var(--gold);display:grid;place-items:center;border-radius:10px;font-weight:800;font-size:.87rem;letter-spacing:-.04em}.account{font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:1px solid #688574}
+main{padding:clamp(28px,6vw,70px) 0}.layout{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(330px,1.22fr);gap:clamp(24px,7vw,86px);align-items:start}
+h1{font-size:clamp(2.55rem,5.4vw,4.7rem);letter-spacing:-.07em;line-height:1.01;margin:0 0 18px;font-weight:750}
+p{color:var(--muted);margin:9px 0 24px}.builder{margin-top:30px;border-top:1px solid var(--rule);padding-top:24px}
+label{display:block;font-size:.89rem;font-weight:720;margin:0 0 7px}.field{margin-bottom:17px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select{width:100%;max-width:100%;padding:11px 13px;background:#fff;border:1px solid #a7b8ab;border-radius:9px;color:#163a2d;min-height:47px}button{border:1px solid transparent;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#fff;border-color:var(--rule);color:var(--green)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}button:hover,.account:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #997214;outline-offset:3px}.hint{font-size:.91rem;color:var(--muted);min-height:1.3em;margin-top:14px}
+.preview{background:#e2eae3;border:1px solid #c7d3c9;border-radius:19px;padding:18px clamp(18px,3vw,34px) 30px}.previewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.previewhead h2{font-size:1rem;margin:0}.previewhead span{font-size:.83rem;color:#3d5849}
+#sheetSvg{background:white;box-shadow:0 5px 17px #1c3e3021;width:100%;display:block;height:auto}
+aside{border-top:1px solid var(--rule);margin-top:27px;padding-top:17px;}aside p{margin:3px 0 7px;font-size:.93rem}aside a{font-weight:700}.hide{display:none}
+footer{border-top:1px solid var(--rule);padding:17px 0 25px;color:var(--muted);font-size:.87rem}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:25px}.builder{margin-top:21px}header>div{min-height:62px}.preview{padding:16px 18px 22px}main{padding:30px 0}.account{font-size:.88rem}}
+@media print{@page{size:Letter portrait;margin:0}html,body,main,.layout,.preview{width:100%!important;height:auto;margin:0!important;padding:0!important;display:block!important;background:#fff!important;border:0!important}.intake,header,.previewhead,footer{display:none!important}.preview{box-shadow:none!important}.preview svg{width:8.5in!important;height:11in!important;box-shadow:none!important}}
+</style></head>
+<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><a class="account" href="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard.html" target="_top">Teacher dashboard</a></div></header>
+<main><div class="layout"><section class="intake"><h1>Blank answer sheets</h1><p>Make a printable bubble sheet for your quiz. You can download or print it without an account.</p><div class="builder">
+<div class="field"><label for="title">Sheet title</label><input id="title" maxlength="60" value="Answer Sheet"></div>
+<div class="pair"><div class="field"><label for="count">Questions</label><select id="count"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>60</option></select></div>
+<div class="field"><label for="letters">Choices</label><select id="letters"><option value="4">A–D</option><option value="5">A–E</option></select></div></div>
+<div class="controls"><button class="primary" id="download">Download PDF</button><button class="secondary" id="print">Print sheet</button></div>
+<div class="hint" role="status" id="hint"></div></div>
+<aside><b>Grading a class?</b><p>Save answer keys, scan papers, and see your class results in your teacher account.</p><a href="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard.html" target="_top">Open teacher dashboard</a></aside></section>
+<section class="preview" aria-label="Answer sheet preview"><div class="previewhead"><h2>Print preview</h2><span>Short bond · US Letter</span></div><svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of the blank answer sheet"></svg></section></div></main><footer>QuickGrade · Classroom assessment</footer>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+function getQuiz(){return {title:$('#title').value.trim()||'Answer Sheet',n:Number($('#count').value),choiceCount:Number($('#letters').value)}}
+function esc(s=''){ return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+
+function quizLetters(q){
+  return (q && +q.choiceCount===5) ? ['A','B','C','D','E'] : ['A','B','C','D'];
+}
+
+// ---------- Exact printable OMR layout ----------
+const PAGE_TEMPLATE={w:1000,h:1294};
+const COMPACT_TEMPLATE={w:1000,h:630,markerCenters:[
+  {x:42,y:42},{x:958,y:42},{x:958,y:588},{x:42,y:588}
+]};
+const FULL_TEMPLATE={w:1000,h:1294,markerCenters:[
+  {x:42,y:42},{x:958,y:42},{x:958,y:1252},{x:42,y:1252}
+]};
+const V13_TEMPLATE={w:1000,h:1400,markerCenters:[
+  {x:37,y:37},{x:963,y:37},{x:963,y:1363},{x:37,y:1363}
+]};
+const FORM_CODE_BITS=[1,1,0,1,0,0,1,1,0,1,1,1,0,0,1,0,1,1,0,1,0,1,1];
+const COMPACT_CODE={x:408,y:112,module:8,h:32};
+const FULL_CODE={x:408,y:160,module:8,h:38};
+
+function compactBubbleLayout(q){
+  const n=q.n,letters=quizLetters(q),per=Math.ceil(n/2),rows=[];
+  const maxRows=Math.max(per,n-per),startY=208,endY=522;
+  const step=maxRows>1?(endY-startY)/(maxRows-1):0;
+  for(let i=0;i<n;i++){
+    const col=i<per?0:1,r=col===0?i:i-per,y=startY+r*step,baseX=col===0?164:620,gap=33;
+    rows.push(letters.map((label,j)=>({x:baseX+j*gap,y,label,r:9})));
+  }
+  return rows;
+}
+function fullLetterBubbleLayout(q){
+  const n=q.n,letters=quizLetters(q),per=Math.ceil(n/2),rows=[];
+  const maxRows=Math.max(per,n-per),startY=272,endY=1165;
+  const step=maxRows>1?(endY-startY)/(maxRows-1):0,radius=Math.max(6.5,Math.min(10.5,step*.36));
+  for(let i=0;i<n;i++){
+    const col=i<per?0:1,r=col===0?i:i-per,y=startY+r*step,baseX=col===0?180:625,gap=34;
+    rows.push(letters.map((label,j)=>({x:baseX+j*gap,y,label,r:radius})));
+  }
+  return rows;
+}
+function sizeCodeSpec(code){
+  return {x:620,y:code.y,module:6,h:code.h};
+}
+function sizeCodeBits(q){
+  const value=(q.n-1)*2+Number(quizLetters(q).length===5),bits=[1,1,0,1];
+  for(let shift=6;shift>=0;shift--){
+    const bit=(value>>shift)&1;bits.push(bit,1-bit);
+  }
+  return [...bits,0,1];
+}
+function barcodeSvg(code,bits=FORM_CODE_BITS){
+  const width=bits.length*code.module;
+  return `<rect x="${code.x-3}" y="${code.y-3}" width="${width+6}" height="${code.h+6}" rx="2" fill="#fff" stroke="#aaa" stroke-width="1"/>`+
+    bits.map((bit,i)=>bit?`<rect x="${code.x+i*code.module}" y="${code.y}" width="${code.module}" height="${code.h}" fill="#000"/>`:'').join('');
+}
+function formSvg(q,copyLabel){
+  const rows=compactBubbleLayout(q),per=Math.ceil(q.n/2),letters=quizLetters(q);
+  let s=`
+  <rect x="30" y="30" width="24" height="24" fill="#000"/><rect x="946" y="30" width="24" height="24" fill="#000"/>
+  <rect x="946" y="576" width="24" height="24" fill="#000"/><rect x="30" y="576" width="24" height="24" fill="#000"/>
+  <text x="500" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#222">${esc(q.title)}</text>
+  <text x="500" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">QuickGrade · ${q.n} items · Shade one circle completely</text>
+  <text x="880" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#555">COPY ${copyLabel}</text>
+  <text x="76" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Name</text><line x1="112" y1="104" x2="385" y2="104" stroke="#999"/>
+  <text x="625" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Section</text><line x1="671" y1="104" x2="835" y2="104" stroke="#999"/>
+  <text x="855" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Score</text><line x1="891" y1="104" x2="930" y2="104" stroke="#999"/>
+  ${barcodeSvg(COMPACT_CODE)}${barcodeSvg(sizeCodeSpec(COMPACT_CODE),sizeCodeBits(q))}
+  <text x="500" y="155" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#555">QG FORM CODE</text>
+  <line x1="500" y1="174" x2="500" y2="546" stroke="#ececec"/>
+  ${letters.map((ch,j)=>`<text x="${164+j*33}" y="184" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#777">${ch}</text>`).join('')}
+  ${letters.map((ch,j)=>`<text x="${620+j*33}" y="184" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#777">${ch}</text>`).join('')}`;
+  rows.forEach((arr,i)=>{
+    const numX=i<per?104:560,y=arr[0].y;
+    s+=`<text x="${numX}" y="${y+3.6}" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#333">${i+1}</text>`;
+    arr.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#fff" stroke="#999" stroke-width="1"/><text x="${p.x}" y="${p.y+2.8}" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#999">${p.label}</text>`});
+  });
+  return s+`<text x="500" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">Keep the form flat. Do not cover the four black squares or form code.</text>`;
+}
+function fullFormSvg(q){
+  const rows=fullLetterBubbleLayout(q),per=Math.ceil(q.n/2),letters=quizLetters(q);
+  let s=`
+  <rect x="30" y="30" width="24" height="24" fill="#000"/><rect x="946" y="30" width="24" height="24" fill="#000"/>
+  <rect x="946" y="1240" width="24" height="24" fill="#000"/><rect x="30" y="1240" width="24" height="24" fill="#000"/>
+  <text x="500" y="70" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#222">${esc(q.title)}</text>
+  <text x="500" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#777">QuickGrade Bubble Answer Sheet · ${q.n} items</text>
+  <text x="82" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Name</text><line x1="124" y1="135" x2="410" y2="135" stroke="#999"/>
+  <text x="620" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Section</text><line x1="669" y1="135" x2="835" y2="135" stroke="#999"/>
+  <text x="856" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Score</text><line x1="894" y1="135" x2="930" y2="135" stroke="#999"/>
+  ${barcodeSvg(FULL_CODE)}${barcodeSvg(sizeCodeSpec(FULL_CODE),sizeCodeBits(q))}<text x="500" y="212" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#555">QG FORM CODE</text>
+  <line x1="500" y1="235" x2="500" y2="1192" stroke="#ececec"/>
+  ${letters.map((ch,j)=>`<text x="${180+j*34}" y="248" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">${ch}</text>`).join('')}
+  ${letters.map((ch,j)=>`<text x="${625+j*34}" y="248" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">${ch}</text>`).join('')}`;
+  rows.forEach((arr,i)=>{
+    const y=arr[0].y,numX=i<per?104:549;
+    s+=`<text x="${numX}" y="${y+3.8}" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#333">${i+1}</text>`;
+    arr.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#fff" stroke="#999"/><text x="${p.x}" y="${p.y+2.6}" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#999">${p.label}</text>`});
+  });
+  return s+`<text x="500" y="1210" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">Use dark shading. Keep all four black squares and the form code visible.</text>`;
+}
+function renderSheet(){
+  const q=getQuiz(),svg=$('#sheetSvg');
+  svg.setAttribute('viewBox',`0 0 ${PAGE_TEMPLATE.w} ${PAGE_TEMPLATE.h}`);
+  let s=`<rect x="0" y="0" width="${PAGE_TEMPLATE.w}" height="${PAGE_TEMPLATE.h}" fill="white"/>`;
+  if(q.n<=30){
+    s+=`<g transform="translate(0 8)">${formSvg(q,'A')}</g>
+      <line x1="24" y1="647" x2="976" y2="647" stroke="#777" stroke-width="1" stroke-dasharray="10 8"/>
+      <rect x="442" y="638" width="116" height="18" fill="#fff"/><text x="500" y="651" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#666">CUT HERE</text>
+      <g transform="translate(0 656)">${formSvg(q,'B')}</g>`;
+  }else s+=fullFormSvg(q);
+  svg.innerHTML=s;
+}
+
+// ---------- Answer-sheet downloads ----------
+function sheetFileStem(){
+  const q=getQuiz();
+  const title=String(q.title||'Answer_Sheet').trim().replace(/[^a-z0-9._-]+/gi,'_').replace(/^_+|_+$/g,'')||'Answer_Sheet';
+  return `QuickGrade_${title}_${q.n}Q_${quizLetters(q).join('')}`;
+}
+function canvasBlob(canvas,type,quality){
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create file')),type,quality));
+}
+async function sheetToCanvas(scale=2.2){
+  renderSheet();
+  const svg=$('#sheetSvg');
+  const clone=svg.cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  clone.setAttribute('width',String(PAGE_TEMPLATE.w));
+  clone.setAttribute('height',String(PAGE_TEMPLATE.h));
+  const xml=new XMLSerializer().serializeToString(clone);
+  const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  try{
+    const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Could not render answer sheet'));im.src=url;});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.round(PAGE_TEMPLATE.w*scale);
+    canvas.height=Math.round(PAGE_TEMPLATE.h*scale);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas;
+  }finally{URL.revokeObjectURL(url);}
+}
+function dataUrlBytes(dataUrl){
+  const b64=dataUrl.split(',')[1]||'';
+  const bin=atob(b64),out=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
+  return out;
+}
+function makeSinglePageJpegPdf(jpegBytes,imgW,imgH){
+  const enc=new TextEncoder(),chunks=[];let total=0;const offsets=[0];
+  const push=b=>{chunks.push(b);total+=b.length};
+  const text=t=>push(enc.encode(t));
+  text('%PDF-1.4\n% QuickGrade\n');
+  offsets[1]=total;text('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  offsets[2]=total;text('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  const pageW=612,pageH=792,drawW=pageW,drawH=pageH,y=0;
+  offsets[3]=total;text('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
+  const content=`q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} 0 ${y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
+  const contentBytes=enc.encode(content);
+  offsets[4]=total;text(`4 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);push(contentBytes);text('endstream\nendobj\n');
+  offsets[5]=total;text(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);push(jpegBytes);text('\nendstream\nendobj\n');
+  const xref=total;
+  let x=`xref\n0 6\n0000000000 65535 f \n`;
+  for(let i=1;i<=5;i++)x+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  x+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  text(x);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+
+function refresh(){renderSheet();$('#hint').textContent=getQuiz().n<=30?'Two forms per page. Cut along the center line.':'One full-size form per page.'}
+for(const id of ['#title','#count','#letters']) $(id).addEventListener('input',refresh);
+$('#print').onclick=()=>window.print();
+$('#download').onclick=async()=>{
+  const button=$('#download');button.disabled=true;button.textContent='Preparing PDF…';
+  try{const c=await sheetToCanvas(2.1),bytes=dataUrlBytes(c.toDataURL('image/jpeg',0.96)),pdf=makeSinglePageJpegPdf(bytes,c.width,c.height);
+    const url=URL.createObjectURL(pdf),a=document.createElement('a');a.href=url;a.download=sheetFileStem()+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);$('#hint').textContent='PDF ready. Print on short bond or US Letter at actual size.';}
+  catch(e){$('#hint').textContent='The PDF could not be prepared. Use Print sheet to print or save a PDF.'}
+  finally{button.disabled=false;button.textContent='Download PDF'}
+};
+refresh();
+</script></body></html>
