@@ -15,14 +15,14 @@ footer{border-top:1px solid var(--rule);padding:17px 0 25px;color:var(--muted);f
 @media(max-width:740px){.layout{grid-template-columns:1fr;gap:25px}.builder{margin-top:21px}header>div{min-height:62px}.preview{padding:16px 18px 22px}main{padding:30px 0}.account{font-size:.88rem}}
 @media print{@page{size:Letter portrait;margin:0}html,body,main,.layout,.preview{width:100%!important;height:auto;margin:0!important;padding:0!important;display:block!important;background:#fff!important;border:0!important}.intake,header,.previewhead,footer{display:none!important}.preview{box-shadow:none!important}.preview svg{width:8.5in!important;height:11in!important;box-shadow:none!important}}
 </style></head>
-<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><a class="account" href="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard.html" target="_top">Teacher dashboard</a></div></header>
+<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><a class="account" href="./dashboard/" target="_top">Teacher dashboard</a></div></header>
 <main><div class="layout"><section class="intake"><h1>Blank answer sheets</h1><p>Make a printable bubble sheet for your quiz. You can download or print it without an account.</p><div class="builder">
 <div class="field"><label for="title">Sheet title</label><input id="title" maxlength="60" value="Answer Sheet"></div>
 <div class="pair"><div class="field"><label for="count">Questions</label><select id="count"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>60</option></select></div>
 <div class="field"><label for="letters">Choices</label><select id="letters"><option value="4">A–D</option><option value="5">A–E</option></select></div></div>
 <div class="controls"><button class="primary" id="download">Download PDF</button><button class="secondary" id="print">Print sheet</button></div>
 <div class="hint" role="status" id="hint"></div></div>
-<aside><b>Grading a class?</b><p>Save answer keys, scan papers, and see your class results in your teacher account.</p><a href="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard.html" target="_top">Open teacher dashboard</a></aside></section>
+<aside><b>Grading a class?</b><p>Save answer keys, scan papers, and see your class results in your teacher account.</p><a href="./dashboard/" target="_top">Open teacher dashboard</a></aside></section>
 <section class="preview" aria-label="Answer sheet preview"><div class="previewhead"><h2>Print preview</h2><span>Short bond · US Letter</span></div><svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of the blank answer sheet"></svg></section></div></main><footer>QuickGrade · Classroom assessment</footer>
 <script>
 'use strict';
