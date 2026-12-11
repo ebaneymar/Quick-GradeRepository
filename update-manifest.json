@@ -1,9 +1,9 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "min_shell_version": "1.2.0",
   "package": "QuickGrade_Update.zip",
   "download_url": "https://raw.githubusercontent.com/ebaneymar/Quick-GradeRepository/main/QuickGrade_Update.zip",
-  "sha256": "e60c37c3d1cda5f89da7b25977ce4b268c6615c0b33d98eeddb1fbadfd0f9fe6",
-  "size": 89128,
-  "notes": "Improved paper scanning in uneven light and at different angles. Clear scores can auto-save. Review blank, double-shaded and faint marks beside an enlarged photo before saving. New sheets identify their question and choice counts. Works with existing QuickGrade sheets and saved records."
+  "sha256": "90fd577162934cd9e47caf832bb2c14b2d167d78d172422eccec238c63615a54",
+  "size": 98742,
+  "notes": "New QG2 answer sheets use printer-safe corner marks, larger empty bubbles, bold choice headings and a wider size code. The scanner also reads older sheets with partially clipped corners and can target one copy of an uncut page. Uncertain answers stay in review."
 }
