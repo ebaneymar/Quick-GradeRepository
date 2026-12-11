@@ -37,48 +37,34 @@ function quizLetters(q){
 
 // ---------- Exact printable OMR layout ----------
 const PAGE_TEMPLATE={w:1000,h:1294};
-const COMPACT_TEMPLATE={w:1000,h:630,markerCenters:[
-  {x:42,y:42},{x:958,y:42},{x:958,y:588},{x:42,y:588}
-]};
-const FULL_TEMPLATE={w:1000,h:1294,markerCenters:[
-  {x:42,y:42},{x:958,y:42},{x:958,y:1252},{x:42,y:1252}
-]};
-const V13_TEMPLATE={w:1000,h:1400,markerCenters:[
-  {x:37,y:37},{x:963,y:37},{x:963,y:1363},{x:37,y:1363}
-]};
 const FORM_CODE_BITS=[1,1,0,1,0,0,1,1,0,1,1,1,0,0,1,0,1,1,0,1,0,1,1];
-const COMPACT_CODE={x:408,y:112,module:8,h:32};
-const FULL_CODE={x:408,y:160,module:8,h:38};
+const CLEAR_MARKER=32;
+function clearTemplate(half){
+  const top=half?58:68,bottom=half?574:1226;
+  return {w:1000,h:half?630:1294,markerCenters:[{x:84,y:top},{x:916,y:top},{x:916,y:bottom},{x:84,y:bottom}]};
+}
+const CLEAR_COMPACT=clearTemplate(true),CLEAR_FULL=clearTemplate(false);
+const CLEAR_COMPACT_CODE={x:320,y:108,module:9,h:34,format:'QG2'};
+const CLEAR_FULL_CODE={x:320,y:148,module:9,h:38,format:'QG2'};
+function clearBubbleLayout(q){
+  const half=q.n<=30,per=Math.ceil(q.n/2),start=half?192:263,end=half?541:1170;
+  const step=per>1?(end-start)/(per-1):0,r=per>1?Math.min(half?13.5:15,step*(half ? .415 : .395)):12;
+  const letters=quizLetters(q);
+  return Array.from({length:q.n},(_,i)=>{
+    const y=start+i%per*step,x=i<per?206:625;
+    return letters.map((label,j)=>({x:x+j*44,y,r,label}));
+  });
+}
 
-function compactBubbleLayout(q){
-  const n=q.n,letters=quizLetters(q),per=Math.ceil(n/2),rows=[];
-  const maxRows=Math.max(per,n-per),startY=208,endY=522;
-  const step=maxRows>1?(endY-startY)/(maxRows-1):0;
-  for(let i=0;i<n;i++){
-    const col=i<per?0:1,r=col===0?i:i-per,y=startY+r*step,baseX=col===0?164:620,gap=33;
-    rows.push(letters.map((label,j)=>({x:baseX+j*gap,y,label,r:9})));
-  }
-  return rows;
-}
-function fullLetterBubbleLayout(q){
-  const n=q.n,letters=quizLetters(q),per=Math.ceil(n/2),rows=[];
-  const maxRows=Math.max(per,n-per),startY=272,endY=1165;
-  const step=maxRows>1?(endY-startY)/(maxRows-1):0,radius=Math.max(6.5,Math.min(10.5,step*.36));
-  for(let i=0;i<n;i++){
-    const col=i<per?0:1,r=col===0?i:i-per,y=startY+r*step,baseX=col===0?180:625,gap=34;
-    rows.push(letters.map((label,j)=>({x:baseX+j*gap,y,label,r:radius})));
-  }
-  return rows;
-}
 function sizeCodeSpec(code){
-  return {x:620,y:code.y,module:6,h:code.h};
+  return code.format==='QG2'?{x:590,y:code.y,module:8,h:code.h,format:'QG2'}:{x:620,y:code.y,module:6,h:code.h};
 }
-function sizeCodeBits(q){
-  const value=(q.n-1)*2+Number(quizLetters(q).length===5),bits=[1,1,0,1];
+function sizeCodeBits(q,code={}){
+  const value=(q.n-1)*2+Number(quizLetters(q).length===5),bits=code.format==='QG2'?[1,0,1,1]:[1,1,0,1];
   for(let shift=6;shift>=0;shift--){
     const bit=(value>>shift)&1;bits.push(bit,1-bit);
   }
-  return [...bits,0,1];
+  return code.format==='QG2'?[...bits,1,0]:[...bits,0,1];
 }
 function barcodeSvg(code,bits=FORM_CODE_BITS){
   const width=bits.length*code.module;
@@ -86,49 +72,38 @@ function barcodeSvg(code,bits=FORM_CODE_BITS){
     bits.map((bit,i)=>bit?`<rect x="${code.x+i*code.module}" y="${code.y}" width="${code.module}" height="${code.h}" fill="#000"/>`:'').join('');
 }
 function formSvg(q,copyLabel){
-  const rows=compactBubbleLayout(q),per=Math.ceil(q.n/2),letters=quizLetters(q);
-  let s=`
-  <rect x="30" y="30" width="24" height="24" fill="#000"/><rect x="946" y="30" width="24" height="24" fill="#000"/>
-  <rect x="946" y="576" width="24" height="24" fill="#000"/><rect x="30" y="576" width="24" height="24" fill="#000"/>
-  <text x="500" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="700" fill="#222">${esc(q.title)}</text>
-  <text x="500" y="76" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">QuickGrade · ${q.n} items · Shade one circle completely</text>
-  <text x="880" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#555">COPY ${copyLabel}</text>
-  <text x="76" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Name</text><line x1="112" y1="104" x2="385" y2="104" stroke="#999"/>
-  <text x="625" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Section</text><line x1="671" y1="104" x2="835" y2="104" stroke="#999"/>
-  <text x="855" y="101" font-family="Arial,sans-serif" font-size="12" fill="#555">Score</text><line x1="891" y1="104" x2="930" y2="104" stroke="#999"/>
-  ${barcodeSvg(COMPACT_CODE)}${barcodeSvg(sizeCodeSpec(COMPACT_CODE),sizeCodeBits(q))}
-  <text x="500" y="155" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#555">QG FORM CODE</text>
-  <line x1="500" y1="174" x2="500" y2="546" stroke="#ececec"/>
-  ${letters.map((ch,j)=>`<text x="${164+j*33}" y="184" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#777">${ch}</text>`).join('')}
-  ${letters.map((ch,j)=>`<text x="${620+j*33}" y="184" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" fill="#777">${ch}</text>`).join('')}`;
-  rows.forEach((arr,i)=>{
-    const numX=i<per?104:560,y=arr[0].y;
-    s+=`<text x="${numX}" y="${y+3.6}" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#333">${i+1}</text>`;
-    arr.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#fff" stroke="#999" stroke-width="1"/><text x="${p.x}" y="${p.y+2.8}" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#999">${p.label}</text>`});
+  const half=q.n<=30,template=half?CLEAR_COMPACT:CLEAR_FULL,code=half?CLEAR_COMPACT_CODE:CLEAR_FULL_CODE;
+  const rows=clearBubbleLayout(q),letters=quizLetters(q),per=Math.ceil(q.n/2);
+  const title=String(q.title||'Answer Sheet'),titleSize=Math.min(27,Math.max(17,Math.floor(830/Math.max(title.length,1))));
+  const squeeze=title.length*titleSize*.58>534?' textLength="534" lengthAdjust="spacingAndGlyphs"':'';
+  const brandY=half?39:46,titleY=half?68:80,fieldsY=half?94:119,headingY=half?169:232;
+  let out='<g font-family="Arial, Helvetica, sans-serif" fill="#182520">';
+  for(const p of template.markerCenters){
+    out+='<rect x="'+(p.x-CLEAR_MARKER/2)+'" y="'+(p.y-CLEAR_MARKER/2)+'" width="'+CLEAR_MARKER+'" height="'+CLEAR_MARKER+'" fill="#000"/>';
+  }
+  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">QUICKGRADE</text>'+
+    '<text x="135" y="'+titleY+'" font-size="'+titleSize+'" font-weight="700"'+squeeze+'>'+esc(title)+'</text>'+
+    '<text x="862" y="'+brandY+'" text-anchor="end" font-size="11" font-weight="700">'+(half?'COPY '+copyLabel:'ANSWER SHEET')+'</text>'+
+    '<text x="862" y="'+titleY+'" text-anchor="end" font-size="14" font-weight="700">'+q.n+' items · A–'+letters[letters.length-1]+'</text>';
+  for(const [label,x,start,end] of [['Name',135,182,467],['Section',492,553,708],['Score',731,778,864]]){
+    out+='<text x="'+x+'" y="'+fieldsY+'" font-size="13">'+label+'</text>'+
+      '<line x1="'+start+'" y1="'+(fieldsY+1)+'" x2="'+end+'" y2="'+(fieldsY+1)+'" stroke="#64726c" stroke-width="1"/>';
+  }
+  out+='<text x="135" y="'+(code.y+code.h*.65)+'" font-size="12" fill="#52625b">Sheet code</text>'+
+    barcodeSvg(code)+barcodeSvg(sizeCodeSpec(code),sizeCodeBits(q,code))+
+    '<text x="862" y="'+(code.y+code.h*.65)+'" text-anchor="end" font-size="12" font-weight="700" fill="#52625b">QG2</text>'+
+    '<line x1="500" x2="500" y1="'+(headingY-7)+'" y2="'+(rows[per-1][0].y+12)+'" stroke="#c1c9c5" stroke-width="1"/>';
+  for(const base of [206,625])for(const [i,letter] of letters.entries()){
+    out+='<text x="'+(base+i*44)+'" y="'+headingY+'" font-size="17" font-weight="700" text-anchor="middle">'+letter+'</text>';
+  }
+  rows.forEach((row,i)=>{
+    out+='<text x="'+(i<per?160:579)+'" y="'+(row[0].y+4.8)+'" font-size="15" font-weight="700" text-anchor="end">'+(i+1)+'</text>';
+    for(const p of row)out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="#fff" stroke="#46554d" stroke-width="1.8"/>';
   });
-  return s+`<text x="500" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">Keep the form flat. Do not cover the four black squares or form code.</text>`;
+  const footer=half?582:1231;
+  return out+'<text x="500" y="'+footer+'" font-size="14" text-anchor="middle">Fill one circle completely for each answer.</text></g>';
 }
-function fullFormSvg(q){
-  const rows=fullLetterBubbleLayout(q),per=Math.ceil(q.n/2),letters=quizLetters(q);
-  let s=`
-  <rect x="30" y="30" width="24" height="24" fill="#000"/><rect x="946" y="30" width="24" height="24" fill="#000"/>
-  <rect x="946" y="1240" width="24" height="24" fill="#000"/><rect x="30" y="1240" width="24" height="24" fill="#000"/>
-  <text x="500" y="70" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" fill="#222">${esc(q.title)}</text>
-  <text x="500" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#777">QuickGrade Bubble Answer Sheet · ${q.n} items</text>
-  <text x="82" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Name</text><line x1="124" y1="135" x2="410" y2="135" stroke="#999"/>
-  <text x="620" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Section</text><line x1="669" y1="135" x2="835" y2="135" stroke="#999"/>
-  <text x="856" y="132" font-family="Arial,sans-serif" font-size="13" fill="#555">Score</text><line x1="894" y1="135" x2="930" y2="135" stroke="#999"/>
-  ${barcodeSvg(FULL_CODE)}${barcodeSvg(sizeCodeSpec(FULL_CODE),sizeCodeBits(q))}<text x="500" y="212" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1" fill="#555">QG FORM CODE</text>
-  <line x1="500" y1="235" x2="500" y2="1192" stroke="#ececec"/>
-  ${letters.map((ch,j)=>`<text x="${180+j*34}" y="248" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">${ch}</text>`).join('')}
-  ${letters.map((ch,j)=>`<text x="${625+j*34}" y="248" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">${ch}</text>`).join('')}`;
-  rows.forEach((arr,i)=>{
-    const y=arr[0].y,numX=i<per?104:549;
-    s+=`<text x="${numX}" y="${y+3.8}" text-anchor="end" font-family="Arial,sans-serif" font-size="12" font-weight="700" fill="#333">${i+1}</text>`;
-    arr.forEach(p=>{s+=`<circle cx="${p.x}" cy="${p.y}" r="${p.r}" fill="#fff" stroke="#999"/><text x="${p.x}" y="${p.y+2.6}" text-anchor="middle" font-family="Arial,sans-serif" font-size="7.5" fill="#999">${p.label}</text>`});
-  });
-  return s+`<text x="500" y="1210" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#777">Use dark shading. Keep all four black squares and the form code visible.</text>`;
-}
+
 function renderSheet(){
   const q=getQuiz(),svg=$('#sheetSvg');
   svg.setAttribute('viewBox',`0 0 ${PAGE_TEMPLATE.w} ${PAGE_TEMPLATE.h}`);
@@ -138,7 +113,7 @@ function renderSheet(){
       <line x1="24" y1="647" x2="976" y2="647" stroke="#777" stroke-width="1" stroke-dasharray="10 8"/>
       <rect x="442" y="638" width="116" height="18" fill="#fff"/><text x="500" y="651" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#666">CUT HERE</text>
       <g transform="translate(0 656)">${formSvg(q,'B')}</g>`;
-  }else s+=fullFormSvg(q);
+  }else s+=formSvg(q,'');
   svg.innerHTML=s;
 }
 
@@ -199,7 +174,7 @@ function makeSinglePageJpegPdf(jpegBytes,imgW,imgH){
   return new Blob(chunks,{type:'application/pdf'});
 }
 
-function refresh(){renderSheet();$('#hint').textContent=getQuiz().n<=30?'Two forms per page. Cut along the center line.':'One full-size form per page.'}
+function refresh(){renderSheet();$('#hint').textContent=getQuiz().n<=30?'Two copies per page. Center the scanner on one copy, or cut on the dashed line.':'One full-size form per page. Keep the four black squares inside the photo.'}
 for(const id of ['#title','#count','#letters']) $(id).addEventListener('input',refresh);
 $('#print').onclick=()=>window.print();
 $('#download').onclick=async()=>{
