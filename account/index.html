@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#174738"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Teacher sign-in · QuickGrade</title><link rel="icon" href="../dashboard/favicon.svg"><link rel="apple-touch-icon" href="../dashboard/icon-192.png"><link rel="manifest" href="../quickgrade.webmanifest">
+<link rel="stylesheet" href="../dashboard/grading.css"><link rel="stylesheet" href="../dashboard/dashboard.css"><link rel="stylesheet" href="../dashboard/access.css"></head>
+<body><main id="gate">
+<a class="gate-brand" href="../"><span class="gate-mark" aria-hidden="true">QG</span>QuickGrade</a>
+<h1 id="gateTitle">Teacher sign-in</h1><p id="gateText">Open your quizzes, answer sheets, and class results on this device.</p>
+<form id="loginForm" class="entry">
+<label>Username<input name="username" required autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="40"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
+<button class="btn dark" type="submit">Sign in</button></form>
+<form class="entry" id="setupForm" hidden>
+<label>Private master key file<input name="keyFile" type="file" accept=".txt,text/plain"></label>
+<details><summary>Enter the key manually</summary><label>Master key<input name="ownerKey" type="password" autocomplete="off" spellcheck="false" placeholder="QGM1-…"></label></details>
+<label>Your name<input name="name" maxlength="80" autocomplete="name" required></label>
+<label>Master username<input name="username" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Choose a password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+<label>Confirm password<input name="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<button class="btn dark" type="submit">Activate master account</button></form>
+<form class="entry" id="inviteForm" hidden>
+<label>Temporary password from your master<input name="temporary" type="password" required autocomplete="off" maxlength="128"></label>
+<label>Choose your personal password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+<label>Confirm personal password<input name="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<button class="btn dark" type="submit">Activate teacher account</button></form>
+<p id="gateNotice" role="status" aria-live="polite"></p>
+<nav class="gate-nav"><button id="switchSetup" type="button" class="link-btn" hidden>Set up master on this device</button><button id="switchLogin" type="button" class="link-btn" hidden>Back to sign-in</button><a href="../master/">Master account</a> <a href="../">Blank answer sheets</a></nav>
+<noscript>Enable JavaScript in your browser to unlock this device’s workspace.</noscript></main>
+<script type="module" src="../dashboard/app.mjs"></script></body></html>

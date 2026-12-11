@@ -1,7 +1,29 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#174738"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Teacher dashboard · QuickGrade</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 'Century Gothic',Avenir,system-ui,sans-serif;background:#f3f6f2;color:#19352d;display:flex;flex-direction:column;height:100vh;height:100dvh}.bar{background:#174738;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px max(env(safe-area-inset-right),4vw) 9px max(env(safe-area-inset-left),4vw)}.bar a{color:inherit;display:inline-flex;align-items:center;padding:5px 3px;text-underline-offset:3px}.bar .brand{text-decoration:none;font-size:1.1rem;font-weight:750;letter-spacing:-.04em}.brand b{width:28px;height:28px;display:inline-grid;place-items:center;border-radius:7px;background:#ffda65;color:#174738;font-size:.7rem;margin-right:8px}.tools{display:flex;gap:15px;align-items:center;font-size:.88rem}.bar a:focus-visible{outline:3px solid #ffda65;outline-offset:3px}main{flex:1;min-height:0}iframe{display:block;border:0;width:100%;height:100%;background:#f3f6f2}noscript{display:block;padding:20px}a{color:#174738}@media(max-width:420px){.tools{gap:7px;font-size:.79rem}.bar{padding:7px 10px}}
-</style></head><body><header class="bar"><a class="brand" href="../"><b aria-hidden="true">QG</b>QuickGrade</a><nav class="tools" aria-label="Workspace links"><a href="../">Blank sheets</a><a href="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard" target="_blank" rel="noopener">Open full screen</a></nav></header>
-<main><iframe title="Private QuickGrade teacher dashboard" src="https://ebaneymar-quickgrade.appealingonyx128.chatgpt.site/dashboard" allow="camera; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></main>
-<noscript>Enable JavaScript to sign in and use your dashboard. <a href="../">Get a blank answer sheet</a>.</noscript></body></html>
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#174738"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Teacher sign-in · QuickGrade</title><link rel="icon" href="../dashboard/favicon.svg"><link rel="apple-touch-icon" href="../dashboard/icon-192.png"><link rel="manifest" href="../quickgrade.webmanifest">
+<link rel="stylesheet" href="../dashboard/grading.css"><link rel="stylesheet" href="../dashboard/dashboard.css"><link rel="stylesheet" href="../dashboard/access.css"></head>
+<body><main id="gate">
+<a class="gate-brand" href="../"><span class="gate-mark" aria-hidden="true">QG</span>QuickGrade</a>
+<h1 id="gateTitle">Teacher sign-in</h1><p id="gateText">Open your quizzes, answer sheets, and class results on this device.</p>
+<form id="loginForm" class="entry">
+<label>Username<input name="username" required autocapitalize="none" autocomplete="username" spellcheck="false" maxlength="40"></label>
+<label>Password<input name="password" type="password" required autocomplete="current-password" maxlength="128"></label>
+<button class="btn dark" type="submit">Sign in</button></form>
+<form class="entry" id="setupForm" hidden>
+<label>Private master key file<input name="keyFile" type="file" accept=".txt,text/plain"></label>
+<details><summary>Enter the key manually</summary><label>Master key<input name="ownerKey" type="password" autocomplete="off" spellcheck="false" placeholder="QGM1-…"></label></details>
+<label>Your name<input name="name" maxlength="80" autocomplete="name" required></label>
+<label>Master username<input name="username" maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Choose a password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+<label>Confirm password<input name="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<button class="btn dark" type="submit">Activate master account</button></form>
+<form class="entry" id="inviteForm" hidden>
+<label>Temporary password from your master<input name="temporary" type="password" required autocomplete="off" maxlength="128"></label>
+<label>Choose your personal password<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters" required></label>
+<label>Confirm personal password<input name="confirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<button class="btn dark" type="submit">Activate teacher account</button></form>
+<p id="gateNotice" role="status" aria-live="polite"></p>
+<nav class="gate-nav"><button id="switchSetup" type="button" class="link-btn" hidden>Set up master on this device</button><button id="switchLogin" type="button" class="link-btn" hidden>Back to sign-in</button><a href="../master/">Master account</a> <a href="../">Blank answer sheets</a></nav>
+<noscript>Enable JavaScript in your browser to unlock this device’s workspace.</noscript></main>
+<script type="module" src="../dashboard/app.mjs"></script></body></html>

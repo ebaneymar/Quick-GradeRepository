@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#174738"><title>Blank answer sheets · QuickGrade</title><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#174738"><link rel="manifest" href="./quickgrade.webmanifest"><link rel="apple-touch-icon" href="./dashboard/icon-192.png"><title>Blank answer sheets · QuickGrade</title><style>
 :root{font:16px/1.5 'Century Gothic',Avenir,system-ui,sans-serif;color:#17332c;background:#f4f6f2;--green:#174738;--soft:#deeae1;--rule:#cad6ce;--muted:#51675b;--gold:#ffda65}*{box-sizing:border-box}
 body{margin:0}button,a,select,input{font:inherit}a{color:var(--green)}header{position:relative;border-bottom:1px solid var(--rule);background:#fff}header>div,main,footer{width:min(1160px,calc(100% - 40px));margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:72px}
 .wordmark{font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.055em;display:inline-flex;align-items:center;gap:10px}.emblem{width:36px;height:36px;background:var(--green);color:var(--gold);display:grid;place-items:center;border-radius:10px;font-weight:800;font-size:.87rem;letter-spacing:-.04em}.account{font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:1px solid #688574}
@@ -14,8 +14,9 @@ aside{border-top:1px solid var(--rule);margin-top:27px;padding-top:17px;}aside p
 footer{border-top:1px solid var(--rule);padding:17px 0 25px;color:var(--muted);font-size:.87rem}
 @media(max-width:740px){.layout{grid-template-columns:1fr;gap:25px}.builder{margin-top:21px}header>div{min-height:62px}.preview{padding:16px 18px 22px}main{padding:30px 0}.account{font-size:.88rem}}
 @media print{@page{size:Letter portrait;margin:0}html,body,main,.layout,.preview{width:100%!important;height:auto;margin:0!important;padding:0!important;display:block!important;background:#fff!important;border:0!important}.intake,header,.previewhead,footer{display:none!important}.preview{box-shadow:none!important}.preview svg{width:8.5in!important;height:11in!important;box-shadow:none!important}}
+header nav{display:flex;gap:clamp(10px,3vw,26px);align-items:center;flex-wrap:wrap;justify-content:flex-end}@media(max-width:480px){header>div{width:calc(100% - 24px);gap:10px}.wordmark{font-size:1.05rem;gap:6px}.account{font-size:.8rem}.emblem{width:29px;height:29px}}
 </style></head>
-<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><a class="account" href="./dashboard/" target="_top">Teacher dashboard</a></div></header>
+<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><nav aria-label="Accounts"><a class="account" href="./dashboard/">Teacher sign-in</a><a class="account" href="./master/">Master account</a></nav></div></header>
 <main><div class="layout"><section class="intake"><h1>Blank answer sheets</h1><p>Make a printable bubble sheet for your quiz. You can download or print it without an account.</p><div class="builder">
 <div class="field"><label for="title">Sheet title</label><input id="title" maxlength="60" value="Answer Sheet"></div>
 <div class="pair"><div class="field"><label for="count">Questions</label><select id="count"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>60</option></select></div>
@@ -185,4 +186,5 @@ $('#download').onclick=async()=>{
   finally{button.disabled=false;button.textContent='Download PDF'}
 };
 refresh();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./quickgrade-sw.js").catch(()=>{});
 </script></body></html>

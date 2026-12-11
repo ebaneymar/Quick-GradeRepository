@@ -1,0 +1,14 @@
+#gate{margin:clamp(24px,8vh,92px) auto;width:min(470px,calc(100% - 28px));padding:clamp(22px,5vw,38px)}
+#gate .gate-brand{display:inline-flex;align-items:center;gap:9px;color:#174738;font-size:1.2rem;font-weight:750;letter-spacing:-.04em;text-decoration:none;margin:0 0 24px}
+#gate h1{font-size:clamp(2rem,7vw,2.8rem);letter-spacing:-.055em;line-height:1.08;margin:0 0 10px;color:#183c2f}
+#gateText{color:#53665b;margin:0 0 22px}.entry{display:grid;gap:13px}
+.entry label,.account-dialog label{display:grid;gap:5px;font-weight:650;color:#253e32;margin:0}
+.entry input,.account-dialog input,.account-dialog textarea{padding:11px;width:100%;font:inherit;color:#203f32;background:#fff;border:1px solid #a9bbae;border-radius:8px;min-width:0}
+.entry button{justify-self:start}.entry details{font-size:.9rem}.entry details label{margin-top:8px}.entry summary{cursor:pointer;color:#315641}
+#gate .gate-nav{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:16px;row-gap:8px;margin-top:22px;border-top:1px solid #d5e0d7;padding-top:13px}
+#gate .gate-nav a,#gate .gate-nav button{margin:0;padding:0;line-height:1.5;font-family:inherit;font-size:.92rem;font-weight:650;color:#174738}
+#gateNotice,.form-note{color:#913a25;overflow-wrap:anywhere;font-weight:600}
+#gateNotice:empty,.form-note:empty{display:none}.account-dialog form{display:grid;gap:12px}.account-dialog h2{line-height:1.1}
+#teacherList{padding-left:0;list-style:none}#teacherList li{border-top:1px solid #dae3dc;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;overflow-wrap:anywhere}
+#teacherList .outline-btn{flex-shrink:0}.account-dialog textarea{min-height:76px;font-size:.84rem}.handover{padding:12px;background:#eef5ef;border-radius:10px;margin:16px 0}.handover button{margin-top:6px}
+#cloudStatus[data-error]{color:#8c331e;font-weight:700}.account-links button{font-family:inherit}

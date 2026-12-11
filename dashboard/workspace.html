@@ -1,0 +1,223 @@
+<header class="top"><a class="identity" href="../"><span class="gate-mark">QG</span>QuickGrade</a><div class="account-links"><span id="accountName"></span><button type="button" class="outline-btn" id="manageTeachersButton" hidden>Manage teachers</button><button type="button" class="link-btn" id="passwordButton">Change password</button><button type="button" class="outline-btn" id="accountExit">Sign out</button></div></header>
+<div class="wrap">
+  <nav class="nav">
+    <button class="active" data-page="home">Dashboard</button>
+    <button data-page="students">Students</button>
+    <button data-page="key">Quizzes &amp; keys</button>
+    <button data-page="sheet">Answer sheets</button>
+    <button data-page="scan">Scan papers</button>
+    <button data-page="history">Scores</button>
+    <button data-page="reports">Reports</button>
+  </nav>
+
+  <section id="home" class="page active">
+    <div class="pagehead"><div><h1>Teacher dashboard</h1><p>Your quizzes, printable sheets, and class results.</p></div><div class="syncbox"><span id="cloudStatus" role="status">Saved on this device</span></div></div>
+    <div class="stats"><div><span>Quizzes</span><strong id="quizStat">0</strong></div><div><span>Learners</span><strong id="studentStat">0</strong></div><div><span>Saved scores</span><strong id="scanStat">0</strong></div></div>
+    <div class="grid">
+      <div class="card twothird start"><h2>Grade a quiz</h2><label for="activeQuiz">Active quiz</label><select id="activeQuiz"></select><label for="homeStudent">Student name or ID</label><input id="homeStudent" list="studentList" placeholder="Choose or type a learner"><datalist id="studentList"></datalist>
+      <div class="toolbar"><button id="goScan" class="btn primary">Scan a paper</button><button id="homeSheet" class="btn soft">Open answer sheet</button></div></div>
+      <div class="card third"><h2>Prepare a quiz</h2><p>Choose the question count and enter the correct answers before you scan.</p><button id="homeNew" class="btn dark">Create quiz</button><p><a id="homeKeys" href="#key">Edit active answer key</a></p></div>
+      <div class="card"><h2>Recent scores</h2><div id="recentScores" class="recent"></div><button class="btn soft" id="homeScores">View scores and item analysis</button></div>
+      <div class="card half"><h2>Back up or move class records</h2><p>Export a password-protected backup to move scores, rosters, and scan photos to another device. You can also import older QuickGrade JSON backups.</p><div class="toolbar"><label class="btn soft import-btn">Import QuickGrade backup<input type="file" id="restoreInput" accept=".json,application/json" hidden></label><button class="btn soft" id="backupBtn">Export backup</button></div><p class="small" id="importStatus" role="status"></p></div>
+      <div class="card half"><h2>Offline scanning</h2><p>Open QuickGrade once while online to set up offline scanning. This browser keeps the scores and photos. Export a backup before clearing browser data or changing devices.</p><span id="storageText" class="small"></span><div class="storagebar"><div id="storageFill"></div></div></div>
+    </div>
+  </section>
+
+  <section id="students" class="page">
+    <div class="grid">
+      <div class="card half">
+        <h2>Student Roster</h2>
+        <p class="small">Your roster is saved in this teacher workspace. Add learners one at a time or paste rows copied from Excel.</p>
+        <div class="roster-grid">
+          <div><label for="studentIdEntry">Student ID / LRN</label><input id="studentIdEntry" placeholder="Optional"></div>
+          <div><label for="studentNameEntry">Learner Name</label><input id="studentNameEntry" placeholder="Required"></div>
+          <div><label for="studentGradeEntry">Grade Level</label><input id="studentGradeEntry" value="Grade 2"></div>
+          <div><label for="studentSectionEntry">Section</label><input id="studentSectionEntry" value="JAA"></div>
+        </div>
+        <button class="btn primary" id="addStudentBtn" style="margin-top:10px">Add Student</button>
+        <hr>
+        <h3>Mass entry from Excel</h3>
+        <p class="small">Fill the Excel template, then copy the rows from Excel and paste them below. Columns: Student ID, Learner Name, Grade Level, Section.</p>
+        <textarea id="bulkStudents" placeholder="001[TAB]Juan Dela Cruz[TAB]Grade 2[TAB]JAA&#10;002[TAB]Maria Santos[TAB]Grade 2[TAB]JAA"></textarea>
+        <div class="toolbar">
+          <button class="btn primary" id="importPasteBtn">Import Pasted Rows</button>
+          <button class="btn soft" id="downloadCsvRosterBtn">Download CSV Template</button>
+        </div>
+      </div>
+      <div class="card half">
+        <div class="row">
+          <div><h3>Saved Learners</h3><div id="studentCount" class="small muted"></div></div>
+          <button class="btn danger right" id="clearStudentsBtn">Clear Roster</button>
+        </div>
+        <div style="overflow:auto;margin-top:10px;max-height:580px">
+          <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Grade</th><th>Section</th><th></th></tr></thead>
+            <tbody id="studentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="key" class="page">
+    <div class="grid">
+      <div class="card half">
+        <h2>Answer Key</h2>
+        <label for="keyQuizSelect">Quiz</label>
+        <select id="keyQuizSelect"></select>
+        <label for="quizTitle">Quiz title</label>
+        <input id="quizTitle">
+        <label for="quizSubject">Subject</label>
+        <input id="quizSubject" placeholder="e.g. Mathematics">
+        <div class="row">
+          <div style="flex:1;min-width:140px"><label for="questionCount">Questions</label><select id="questionCount">
+            <option>10</option><option>20</option><option>30</option><option>40</option><option selected>50</option><option>60</option>
+          </select></div>
+          <div style="flex:1;min-width:140px"><label for="choiceCount">Choices</label><select id="choiceCount"><option value="4">A–D</option><option value="5">A–E</option></select></div>
+          <div style="flex:1;min-width:150px"><label for="passingPct">Passing score %</label><input id="passingPct" type="number" min="1" max="100" value="75"></div>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="saveQuizBtn">Save Quiz</button>
+          <button class="btn soft" id="newQuizBtn">New Quiz</button>
+          <button class="btn danger" id="deleteQuizBtn">Delete</button>
+        </div>
+      </div>
+      <div class="card half">
+        <h3>Mark the answer key</h3>
+        <div class="notice">Choose A–D or A–E for each quiz, then tap the correct answer for every item. The printable sheet uses those choices in two columns.</div>
+        <div class="small muted" style="margin-top:10px"><span id="keyProgress"></span></div>
+      </div>
+      <div class="card">
+        <div id="keyGrid" class="key-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sheet" class="page">
+    <div class="card">
+      <div class="row">
+        <div><h2>Printable Answer Sheet</h2><div class="small muted">Short bond / US Letter · matches the active quiz</div></div>
+        <div class="toolbar right" style="justify-content:flex-end">
+          <button class="btn primary" id="downloadSheetPdfBtn">Download PDF</button>
+          <button class="btn soft" id="downloadSheetDocBtn">Word (.doc)</button>
+          <button class="btn soft" id="downloadSheetPngBtn">PNG</button>
+          <button class="btn soft" id="printSheetBtn">Print</button>
+        </div>
+      </div>
+      <div class="notice good" style="margin-top:10px">For up to 30 items, one short-bond (Letter) page prints two copies. Center the yellow guide on one copy, or cut along the dashed line.</div>
+      <div class="sheet-wrap" style="margin-top:12px">
+        <svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" aria-label="QuickGrade answer sheet"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="scan" class="page">
+    <div class="grid">
+      <div class="card half">
+        <h2>Scan Student</h2>
+        <label for="scanQuiz">Quiz</label>
+        <select id="scanQuiz"></select>
+        <label for="scanStudent">Student name / ID</label>
+        <input id="scanStudent" list="studentList" placeholder="Start typing learner name">
+        <button class="hero-scan" id="liveCameraBtn" style="margin-top:12px">📷 <span>START FULL-SCREEN SCAN</span></button>
+        <label class="filelabel" style="margin-top:8px;background:#f4efe1;border:1px solid #e4dbc2">Choose Existing Photo<input id="photoInput" type="file" accept="image/*"></label>
+        <div id="scanStatus" class="notice" style="margin-top:10px">Center the yellow guide on one answer sheet. Keep its four black squares and sheet code visible.</div>
+        <label style="display:flex;align-items:center;gap:8px;margin-top:11px">
+          <input id="autoSave" type="checkbox" checked style="width:auto"> Auto-save clear scores and their photos
+        </label>
+      </div>
+
+      <div class="card half">
+        <h3>Automatic scanning</h3>
+        <p class="small">Tap <b>Start Full-Screen Scan</b>, point the rear camera at one complete form, and hold still. The corners and form code turn green when detected. There is no capture button.</p>
+        <div class="notice good">For best results: good lighting, paper flat, no cropped corners, and dark shaded bubbles.</div>
+      </div>
+
+      <div class="card" id="resultCard" style="display:none">
+        <div id="resultArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" class="page">
+    <div class="grid">
+      <div class="card twothird">
+        <div class="row">
+          <div><h2>Saved Scans</h2><div class="small muted">Scores and original scan photos are stored in your account on this device.</div></div>
+          <button class="btn primary right" id="csvBtn">Export CSV</button>
+          <button class="btn danger" id="clearHistoryBtn">Clear</button>
+        </div>
+        <div style="overflow:auto;margin-top:10px">
+          <table>
+            <thead><tr><th>Date</th><th>Student</th><th>Quiz</th><th>Score</th><th>%</th><th>Scan</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card third">
+        <h3>Item Analysis</h3>
+        <label for="analysisQuiz">Quiz</label>
+        <select id="analysisQuiz"></select>
+        <div id="analysisBox" class="small muted" style="margin-top:10px">No scans yet.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reports" class="page">
+    <div class="grid">
+      <div class="card half">
+        <h2>MPS / Mean / SD Report</h2>
+        <p class="small">QuickGrade calculates these automatically from the saved raw scores of each quiz.</p>
+        <label for="reportHeading">Report heading</label>
+        <input id="reportHeading" value="1st Trimester MPS">
+        <label for="reportAssessment">Assessment</label>
+        <input id="reportAssessment" value="1st Summative Test">
+        <label for="reportGradeSection">Grade / Section</label>
+        <input id="reportGradeSection" value="Grade 2 – JAA">
+        <div class="roster-grid">
+          <div><label for="reportPrepared">Prepared by</label><input id="reportPrepared" value=""></div>
+          <div><label for="reportPreparedRole">Position</label><input id="reportPreparedRole" value="Teacher I"></div>
+          <div><label for="reportNoted">Noted by</label><input id="reportNoted" value=""></div>
+          <div><label for="reportNotedRole">Position</label><input id="reportNotedRole" value="Principal I"></div>
+        </div>
+        <label>Include subjects/quizzes</label>
+        <div id="reportQuizChecks"></div>
+        <div class="toolbar">
+          <button class="btn primary" id="downloadWordBtn">Download Word (.doc)</button>
+          <button class="btn soft" id="refreshReportBtn">Refresh Calculations</button>
+        </div>
+        <div class="notice good" style="margin-top:10px"><b>No PDF.</b> The report downloads as a Word-compatible <b>.doc</b> file for editing and printing.</div>
+      </div>
+      <div class="card half">
+        <h3>Automatic Results</h3>
+        <div id="reportSummary" class="report-table"></div>
+        <div class="notice" style="margin-top:10px">
+          <b>MPS</b> = Mean score ÷ Highest Possible Score × 100.<br>
+          <b>Mean</b> = average raw score.<br>
+          <b>SD</b> = population standard deviation of the class scores.
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="cameraOverlay" class="camera-overlay" aria-hidden="true">
+  <video id="video" class="scanner-video" autoplay playsinline muted></video>
+  <canvas id="scannerDetectCanvas" class="scanner-detect"></canvas>
+  <div class="scanner-shade"></div>
+  <div id="scannerGuide" class="scanner-guide"><div class="scanner-corners"></div></div>
+  <div class="camera-top">
+    <div><b>QuickGrade Scanner</b><br><span id="scanHint">Center one answer sheet in the yellow guide</span></div>
+    <button class="camera-close" id="stopCamBtn" type="button" aria-label="Close camera">×</button>
+  </div>
+  <div class="camera-bottom"><div id="cameraStatus" class="camera-status" aria-live="polite">Starting rear camera…</div></div>
+</div>
+
+<div id="imageModal" class="modal">
+  <div class="modal-card">
+    <button class="closex" id="closeModal">Close</button>
+    <h3 style="padding:7px 4px 10px">Saved Answer Sheet</h3>
+    <img id="modalImg" alt="Saved scan">
+  </div>
+</div>
