@@ -1,0 +1,16 @@
+<dialog id="management" class="account-dialog teacher-dialog" aria-labelledby="manageTitle">
+<div class="dialog-heading"><div><p class="owner-label">Master account</p><h2 id="manageTitle">Manage teachers</h2></div><button class="outline-btn" type="button" data-close>Close</button></div>
+<h3>Register teacher</h3><p>Give the teacher their invitation link and temporary password separately. They choose a personal password on their device.</p>
+<form id="registerForm">
+<div class="field-pair"><label>Teacher’s name<input name="name" maxlength="80" required autocomplete="off"></label><label>Teacher username<input name="username" maxlength="40" required autocapitalize="none" spellcheck="false" autocomplete="off"></label></div>
+<label>Temporary password<input name="temporary" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters"></label>
+<div class="form-actions"><button type="submit" class="btn dark">Register teacher</button><button type="button" id="generate" class="outline-btn">Generate password</button></div></form>
+<p id="manageNotice" role="status" class="form-note"></p>
+<section id="handover" class="handover" hidden><label>Private invitation link<textarea rows="3" readonly id="inviteLink"></textarea></label><button id="copyInvite" type="button" class="outline-btn">Copy invitation link</button><p id="handoverPassword"></p></section>
+<h3>Teachers registered on this device</h3><ul id="teacherList"></ul></dialog>
+<dialog id="passwordDialog" class="account-dialog" aria-labelledby="passwordTitle">
+<div class="dialog-heading"><h2 id="passwordTitle">Change password on this device</h2><button class="outline-btn" type="button" data-close>Close</button></div>
+<form id="passwordForm"><label>Current password<input name="current" type="password" required autocomplete="current-password"></label><label>New password<input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><label>Confirm password<input name="confirm" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></label><button class="btn dark" type="submit">Save password</button></form><p role="status" id="passwordNotice" class="form-note"></p></dialog>
+<dialog id="transferDialog" class="account-dialog" aria-labelledby="transferTitle"><div class="dialog-heading"><h2 id="transferTitle">Backup password</h2><button class="outline-btn" type="button" data-close>Cancel</button></div><p id="transferText"></p>
+<form id="transferForm"><label>Backup password<input type="password" name="password" minlength="12" maxlength="128" required></label><label id="transferConfirm">Confirm backup password<input type="password" name="confirm" maxlength="128" autocomplete="new-password"></label>
+<button type="submit" class="btn dark" id="transferAction">Continue</button></form><p role="status" class="form-note" id="transferNotice"></p></dialog>

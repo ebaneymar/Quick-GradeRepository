@@ -1,4 +1,12 @@
-# QuickGrade v1.4
+# QuickGrade Teacher for Android
+
+[Download QuickGrade Teacher 1.7.0](https://ebaneymar.github.io/Quick-GradeRepository/android/QuickGrade-Teacher-1.7.0.apk) for Android 8 or later with an up-to-date Android System WebView. This offline edition installs alongside the original QuickGrade app.
+
+Use **Master account** to activate this device with your private QuickGrade GitHub master key. Select **Manage teachers** to issue a signed invitation. Teachers select **Use invitation**, paste their link and enter their temporary password. Each device keeps its own records. Use **Export backup** and **Import QuickGrade backup** to transfer them.
+
+The `teacher` module packages the dashboard from GitHub Pages revision `a9a6d65` with mobile navigation, local camera access and Android document pickers. Build it with `gradle :teacher:assembleRelease` using SDK 35. Sign updates with the original QuickGrade Teacher release keystore and increase the version code. Keep signing keys and master files private.
+
+## Original QuickGrade v1.4
 
 QuickGrade for Android and personal iPhone use, with full-screen automatic camera scanning and a **MATH-a-PANG-style two-file updater**.
 

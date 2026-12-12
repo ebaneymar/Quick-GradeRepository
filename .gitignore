@@ -5,3 +5,7 @@ local.properties
 /build/
 app/build/
 /captures/
+teacher/build/
+*.jks
+*.p12
+*.keystore

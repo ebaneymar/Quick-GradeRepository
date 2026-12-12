@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "publicKey": {
+    "kty": "EC",
+    "crv": "P-256",
+    "x": "kjQLRzkTH-h8Cc8ZhbDf2bsy3KEKBlGZjbJIrD7SJcU",
+    "y": "THv8rgHb6XBOkHzlI898Yhvzmpn0EN5BwlobG2_skVY"
+  }
+}
