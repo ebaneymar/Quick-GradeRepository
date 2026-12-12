@@ -223,12 +223,15 @@ public final class TeacherActivity extends Activity {
         @JavascriptInterface public void copyInvitation(String link) {
             getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("TSEKSUHA invitation", link));
         }
-        @JavascriptInterface public void printSheet() {
+        @JavascriptInterface public void printSheet(String paper) {
             runOnUiThread(() -> {
                 PrintManager print = getSystemService(PrintManager.class);
                 if (print == null) { message("Save a PDF to print on another device."); return; }
                 print.print("TSEKSUHA sheet", web.createPrintDocumentAdapter("TSEKSUHA sheet"),
-                        new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.NA_LETTER)
+                        new PrintAttributes.Builder().setMediaSize(
+                                "A4 landscape".equals(paper) ? PrintAttributes.MediaSize.ISO_A4.asLandscape()
+                                : "A4 portrait".equals(paper) ? PrintAttributes.MediaSize.ISO_A4
+                                : PrintAttributes.MediaSize.NA_LETTER)
                                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
             });
         }

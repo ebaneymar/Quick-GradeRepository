@@ -1,3 +1,4 @@
+import {FORM_CODE_BITS,CLEAR_MARKER,CLEAR_COMPACT,CLEAR_FULL,CLEAR_COMPACT_CODE,CLEAR_FULL_CODE,clearBubbleLayout,sizeCodeSpec,sizeCodeBits,a4Form,a4Choices,sheetTools} from './sheets.mjs';
 export function startQuickGrade(workspace){
 'use strict';
 const $ = s => document.querySelector(s);
@@ -188,7 +189,7 @@ $('#clearStudentsBtn').onclick=()=>{
 };
 
 // ---------- Exact printable OMR layout ----------
-const PAGE_TEMPLATE={w:1000,h:1294};
+
 const COMPACT_TEMPLATE={w:1000,h:630,markerCenters:[
   {x:42,y:42},{x:958,y:42},{x:958,y:588},{x:42,y:588}
 ]};
@@ -198,7 +199,7 @@ const FULL_TEMPLATE={w:1000,h:1294,markerCenters:[
 const V13_TEMPLATE={w:1000,h:1400,markerCenters:[
   {x:37,y:37},{x:963,y:37},{x:963,y:1363},{x:37,y:1363}
 ]};
-const FORM_CODE_BITS=[1,1,0,1,0,0,1,1,0,1,1,1,0,0,1,0,1,1,0,1,0,1,1];
+
 const COMPACT_CODE={x:408,y:112,module:8,h:32};
 const FULL_CODE={x:408,y:160,module:8,h:38};
 
@@ -239,175 +240,27 @@ function legacyBubbleLayout(q,gap=35,radius=11.5){
   }
   return rows;
 }
-const CLEAR_MARKER=32;
-function clearTemplate(half){
-  const top=half?58:68,bottom=half?574:1226;
-  return {w:1000,h:half?630:1294,markerCenters:[{x:84,y:top},{x:916,y:top},{x:916,y:bottom},{x:84,y:bottom}]};
-}
-const CLEAR_COMPACT=clearTemplate(true),CLEAR_FULL=clearTemplate(false);
-const CLEAR_COMPACT_CODE={x:320,y:108,module:9,h:34,format:'QG2'};
-const CLEAR_FULL_CODE={x:320,y:148,module:9,h:38,format:'QG2'};
-function clearBubbleLayout(q){
-  const half=q.n<=30,per=Math.ceil(q.n/2),start=half?192:263,end=half?541:1170;
-  const step=per>1?(end-start)/(per-1):0,r=per>1?Math.min(half?13.5:15,step*(half ? .415 : .395)):12;
-  const letters=quizLetters(q);
-  return Array.from({length:q.n},(_,i)=>{
-    const y=start+i%per*step,x=i<per?206:625;
-    return letters.map((label,j)=>({x:x+j*44,y,r,label}));
-  });
-}
-
-function sizeCodeSpec(code){
-  return code.format==='QG2'?{x:590,y:code.y,module:8,h:code.h,format:'QG2'}:{x:620,y:code.y,module:6,h:code.h};
-}
-function sizeCodeBits(q,code={}){
-  const value=(q.n-1)*2+Number(quizLetters(q).length===5),bits=code.format==='QG2'?[1,0,1,1]:[1,1,0,1];
-  for(let shift=6;shift>=0;shift--){
-    const bit=(value>>shift)&1;bits.push(bit,1-bit);
-  }
-  return code.format==='QG2'?[...bits,1,0]:[...bits,0,1];
-}
-function barcodeSvg(code,bits=FORM_CODE_BITS){
-  const width=bits.length*code.module;
-  return `<rect x="${code.x-3}" y="${code.y-3}" width="${width+6}" height="${code.h+6}" rx="2" fill="#fff" stroke="#aaa" stroke-width="1"/>`+
-    bits.map((bit,i)=>bit?`<rect x="${code.x+i*code.module}" y="${code.y}" width="${code.module}" height="${code.h}" fill="#000"/>`:'').join('');
-}
-function formSvg(q,copyLabel){
-  const half=q.n<=30,template=half?CLEAR_COMPACT:CLEAR_FULL,code=half?CLEAR_COMPACT_CODE:CLEAR_FULL_CODE;
-  const rows=clearBubbleLayout(q),letters=quizLetters(q),per=Math.ceil(q.n/2);
-  const title=String(q.title||'Answer Sheet'),titleSize=Math.min(27,Math.max(17,Math.floor(830/Math.max(title.length,1))));
-  const squeeze=title.length*titleSize*.58>534?' textLength="534" lengthAdjust="spacingAndGlyphs"':'';
-  const brandY=half?39:46,titleY=half?68:80,fieldsY=half?94:119,headingY=half?169:232;
-  let out='<g font-family="Arial, Helvetica, sans-serif" fill="#182520">';
-  for(const p of template.markerCenters){
-    out+='<rect x="'+(p.x-CLEAR_MARKER/2)+'" y="'+(p.y-CLEAR_MARKER/2)+'" width="'+CLEAR_MARKER+'" height="'+CLEAR_MARKER+'" fill="#000"/>';
-  }
-  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">TSEKSUHA</text>'+
-    '<text x="135" y="'+titleY+'" font-size="'+titleSize+'" font-weight="700"'+squeeze+'>'+esc(title)+'</text>'+
-    '<text x="862" y="'+brandY+'" text-anchor="end" font-size="11" font-weight="700">'+(half?'COPY '+copyLabel:'ANSWER SHEET')+'</text>'+
-    '<text x="862" y="'+titleY+'" text-anchor="end" font-size="14" font-weight="700">'+q.n+' items · A–'+letters[letters.length-1]+'</text>';
-  for(const [label,x,start,end] of [['Name',135,182,467],['Section',492,553,708],['Score',731,778,864]]){
-    out+='<text x="'+x+'" y="'+fieldsY+'" font-size="13">'+label+'</text>'+
-      '<line x1="'+start+'" y1="'+(fieldsY+1)+'" x2="'+end+'" y2="'+(fieldsY+1)+'" stroke="#64726c" stroke-width="1"/>';
-  }
-  out+='<text x="135" y="'+(code.y+code.h*.65)+'" font-size="12" fill="#52625b">Sheet code</text>'+
-    barcodeSvg(code)+barcodeSvg(sizeCodeSpec(code),sizeCodeBits(q,code))+
-    '<text x="862" y="'+(code.y+code.h*.65)+'" text-anchor="end" font-size="12" font-weight="700" fill="#52625b">QG2</text>'+
-    '<line x1="500" x2="500" y1="'+(headingY-7)+'" y2="'+(rows[per-1][0].y+12)+'" stroke="#c1c9c5" stroke-width="1"/>';
-  for(const base of [206,625])for(const [i,letter] of letters.entries()){
-    out+='<text x="'+(base+i*44)+'" y="'+headingY+'" font-size="17" font-weight="700" text-anchor="middle">'+letter+'</text>';
-  }
-  rows.forEach((row,i)=>{
-    out+='<text x="'+(i<per?160:579)+'" y="'+(row[0].y+4.8)+'" font-size="15" font-weight="700" text-anchor="end">'+(i+1)+'</text>';
-    for(const p of row)out+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+p.r+'" fill="#fff" stroke="#46554d" stroke-width="1.8"/>';
-  });
-  const footer=half?582:1231;
-  return out+'<text x="500" y="'+footer+'" font-size="14" text-anchor="middle">Fill one circle completely for each answer.</text></g>';
-}
-
-function renderSheet(){
-  const q=getQuiz(),svg=$('#sheetSvg');
-  svg.setAttribute('viewBox',`0 0 ${PAGE_TEMPLATE.w} ${PAGE_TEMPLATE.h}`);
-  let s=`<rect x="0" y="0" width="${PAGE_TEMPLATE.w}" height="${PAGE_TEMPLATE.h}" fill="white"/>`;
-  if(q.n<=30){
-    s+=`<g transform="translate(0 8)">${formSvg(q,'A')}</g>
-      <line x1="24" y1="647" x2="976" y2="647" stroke="#777" stroke-width="1" stroke-dasharray="10 8"/>
-      <rect x="442" y="638" width="116" height="18" fill="#fff"/><text x="500" y="651" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" font-weight="700" fill="#666">CUT HERE</text>
-      <g transform="translate(0 656)">${formSvg(q,'B')}</g>`;
-  }else s+=formSvg(q,'');
-  svg.innerHTML=s;
-}
-
-// ---------- Answer-sheet downloads ----------
-function sheetFileStem(){
-  const q=getQuiz();
-  const title=String(q.title||'Answer_Sheet').trim().replace(/[^a-z0-9._-]+/gi,'_').replace(/^_+|_+$/g,'')||'Answer_Sheet';
-  return `TSEKSUHA_${title}_${q.n}Q_${quizLetters(q).join('')}`;
-}
-function canvasBlob(canvas,type,quality){
-  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create file')),type,quality));
-}
-async function sheetToCanvas(scale=2.2){
-  renderSheet();
-  const svg=$('#sheetSvg');
-  const clone=svg.cloneNode(true);
-  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
-  clone.setAttribute('width',String(PAGE_TEMPLATE.w));
-  clone.setAttribute('height',String(PAGE_TEMPLATE.h));
-  const xml=new XMLSerializer().serializeToString(clone);
-  const blob=new Blob([xml],{type:'image/svg+xml;charset=utf-8'});
-  const url=URL.createObjectURL(blob);
-  try{
-    const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('Could not render answer sheet'));im.src=url;});
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.round(PAGE_TEMPLATE.w*scale);
-    canvas.height=Math.round(PAGE_TEMPLATE.h*scale);
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    return canvas;
-  }finally{URL.revokeObjectURL(url);}
-}
-function dataUrlBytes(dataUrl){
-  const b64=dataUrl.split(',')[1]||'';
-  const bin=atob(b64),out=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);
-  return out;
-}
-function makeSinglePageJpegPdf(jpegBytes,imgW,imgH){
-  const enc=new TextEncoder(),chunks=[];let total=0;const offsets=[0];
-  const push=b=>{chunks.push(b);total+=b.length};
-  const text=t=>push(enc.encode(t));
-  text('%PDF-1.4\n% TSEKSUHA\n');
-  offsets[1]=total;text('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
-  offsets[2]=total;text('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
-  const pageW=612,pageH=792,drawW=pageW,drawH=pageH,y=0;
-  offsets[3]=total;text('3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>\nendobj\n');
-  const content=`q\n${drawW.toFixed(2)} 0 0 ${drawH.toFixed(2)} 0 ${y.toFixed(2)} cm\n/Im0 Do\nQ\n`;
-  const contentBytes=enc.encode(content);
-  offsets[4]=total;text(`4 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);push(contentBytes);text('endstream\nendobj\n');
-  offsets[5]=total;text(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);push(jpegBytes);text('\nendstream\nendobj\n');
-  const xref=total;
-  let x=`xref\n0 6\n0000000000 65535 f \n`;
-  for(let i=1;i<=5;i++)x+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
-  x+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  text(x);
-  return new Blob(chunks,{type:'application/pdf'});
-}
-async function makeSheetDocBlob(){
-  // Word opens RTF content saved with a .doc extension. The PNG is embedded, so the sheet is self-contained.
-  const canvas=await sheetToCanvas(1.8);
-  const png=await canvasBlob(canvas,'image/png');
-  const bytes=new Uint8Array(await png.arrayBuffer());
-  const hex=[];let line='';
-  for(let i=0;i<bytes.length;i++){
-    line+=bytes[i].toString(16).padStart(2,'0');
-    if(line.length>=128){hex.push(line);line='';}
-  }
-  if(line)hex.push(line);
-  const rtf=`{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0 Arial;}}\\paperw12240\\paperh15840\\margl0\\margr0\\margt0\\margb0\\pard\\qc{\\pict\\pngblip\\picw${canvas.width}\\pich${canvas.height}\\picwgoal12240\\pichgoal15840\n${hex.join('\n')}\n}\\par}`;
-  return new Blob([rtf],{type:'application/msword'});
-}
+const {renderSheet,print,sheetToCanvas,makeSinglePageJpegPdf,makeSheetDocBlob,canvasBlob,dataUrlBytes}=sheetTools(getQuiz);
 async function runSheetDownload(btn,job){
   const old=btn.textContent;btn.disabled=true;btn.textContent='Preparing…';
   try{await job();}catch(e){console.error(e);alert('Could not create the answer-sheet file: '+(e?.message||e));}
   finally{btn.disabled=false;btn.textContent=old;}
 }
-$('#printSheetBtn').onclick=()=>AndroidBridge.printSheet();
+$('#printSheetBtn').onclick=print;
 $('#downloadSheetPngBtn').onclick=e=>runSheetDownload(e.currentTarget,async()=>{
   const canvas=await sheetToCanvas(2.4);
   const blob=await canvasBlob(canvas,'image/png');
-  downloadBlob(blob,sheetFileStem()+'.png');
+  downloadBlob(blob,canvas.format.filename+'.png');
 });
 $('#downloadSheetPdfBtn').onclick=e=>runSheetDownload(e.currentTarget,async()=>{
   const canvas=await sheetToCanvas(2.1);
   const jpegBytes=dataUrlBytes(canvas.toDataURL('image/jpeg',0.96));
-  const pdf=makeSinglePageJpegPdf(jpegBytes,canvas.width,canvas.height);
-  downloadBlob(pdf,sheetFileStem()+'.pdf');
+  const pdf=makeSinglePageJpegPdf(jpegBytes,canvas.width,canvas.height,canvas.format);
+  downloadBlob(pdf,canvas.format.filename+'.pdf');
 });
 $('#downloadSheetDocBtn').onclick=e=>runSheetDownload(e.currentTarget,async()=>{
-  const doc=await makeSheetDocBlob();
-  downloadBlob(doc,sheetFileStem()+'.doc');
+  const {doc,filename}=await makeSheetDocBlob();
+  downloadBlob(doc,filename+'.doc');
 });
 
 const dbPut=(id,blob)=>workspace.photos.put(id,blob);
@@ -489,7 +342,9 @@ async function startLiveScanner(){
   resetScan();
   const session=state.scanSession;
   $('#scanHint').textContent=quiz.n<=30?'Center one copy in the yellow guide':'Center the full sheet in the yellow guide';
-  $('#scannerGuide').style.aspectRatio=quiz.n<=30?'1000 / 647':'1000 / 1294';
+  const guide=$('#scannerGuide'),wide=quiz.n<=30 && $('#sheetStyle').value==='letter';
+  guide.style.aspectRatio=wide?'1000 / 647':'210 / 297';
+  guide.style.width=wide?'min(92vw, 104vh, 640px)':'min(92vw, 48vh, 640px)';
   openCameraOverlay();setCameraStatus('Starting rear camera…');
   try{
     const stream=await navigator.mediaDevices.getUserMedia({
@@ -759,7 +614,7 @@ function extraBubbles(image,H,def,q){
     if(gridSupport(image,H,fifth)>.72)return true;
   }
   const firstColumn=layout.slice(0,Math.ceil(q.n/2));
-  for(const count of [10,20,30,40,50,60]){
+  for(const count of [10,15,20,25,30,35,40,45,50,55,60]){
     if(count<=q.n || (def.code && (q.n<=30)!==(count<=30)))continue;
     const rows=def.makeLayout({...q,n:count}).slice(0,count/2);
     const extra=rows.filter(row=>firstColumn.every(r=>Math.abs(r[0].y-row[0].y)>row[0].r*1.24));
@@ -835,7 +690,7 @@ function scanLayouts(q){
     {template:V13_TEMPLATE,makeLayout:legacyBubbleLayout,mode:'legacy-v1.2',areaRatio:926*1326/(22*22)},
     {template:V13_TEMPLATE,makeLayout:quiz=>legacyBubbleLayout(quiz,43,13.5),mode:'legacy-wide',areaRatio:926*1326/(22*22)}
   ];
-  return definitions.map(def=>({...def,layout:def.makeLayout(q)}));
+  return [...a4Choices(q).map(style=>a4Form(q,style)),...definitions.map(def=>({...def,layout:def.makeLayout(q)}))];
 }
 // A margin-clipped print can keep its two barcodes and most of each corner.
 // The uneven stripe spacing supplies sheet orientation and scale independently of corner area.
@@ -922,9 +777,10 @@ function refineBubbleGrid(image,H,layout){
 function fitsPrintedGrid(image,H,layout,minSupport){
   const support=gridSupport(image,H,layout);
   if(support<minSupport)return 0;
-  // Require visible rings in both columns, including at their bottom ends where drift is largest.
-  const half=Math.ceil(layout.length/2);
-  for(const group of [layout.slice(0,half),layout.slice(half)]){
+  // Require visible rings in each column, including at their bottom ends where drift is largest.
+  const columns=new Set(layout.map(row=>row[0].x));
+  for(const x of columns){
+    const group=layout.filter(row=>row[0].x===x);
     if(group.length && gridSupport(image,H,group.slice(-Math.max(2,Math.ceil(group.length/3))))<.50)return 0;
   }
   return support;
@@ -967,7 +823,7 @@ function locateByStripes(image,q,def,parts){
       const signature=readFormCode(image,H,code);if(!signature)return;
       const status=sizeCodeStatus(image,H,code,q);
       if(status==='mismatch'){wrongSize=true;return}
-      if(code.format==='QG2'&&status!=='match')return;
+      if(code.format&&status!=='match')return;
       const fine=refineBubbleGrid(image,H,layout);
       const minimum=status==='match' ? .62 : .80;
       const baseSupport=fitsPrintedGrid(image,H,layout,minimum);
@@ -1019,7 +875,7 @@ function locateForm(image,q,focus=null){
           foundCode=true;
           sizeStatus=sizeCodeStatus(image,H,code,q);
           if(sizeStatus==='mismatch'){invalidSize=true;continue}
-          if(code.format==='QG2'&&sizeStatus!=='match')continue;
+          if(code.format&&sizeStatus!=='match')continue;
           codeQuality=signature.quality;
         }else if(foundCode)continue;
         const support=gridSupport(image,H,layout);
@@ -1067,9 +923,9 @@ const scanMessages={
   markers:'Keep all four black squares visible and move closer to one sheet.',
   small:'Move closer so individual bubbles are clear. Keep the four squares in view.',
   aim:'Center the yellow guide on the copy you want to scan.',
-  alignment:'Keep the printed barcode and both bubble columns in view. Hold steady or use a photo.',
+  alignment:'Keep the printed barcode and all the bubbles in view. Hold steady or use a photo.',
   layout:'Check the quiz length and answer choices. Keep the printed form code clear when you retake the photo.',
-  'multiple-sheets':'Two answer sheets are visible. Crop the photo to the copy you want to grade.'
+  'multiple-sheets':'Multiple answer sheets are visible. Crop the photo to the copy you want to grade.'
 };
 function analyzeImage(img,{silent=false,focus=null,quiz=getQuiz($('#scanQuiz').value)}={}){
   if(quiz.key.every(x=>!x))return {ok:false,reason:'no-key'};
