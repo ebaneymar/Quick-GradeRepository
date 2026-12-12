@@ -6,7 +6,7 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:icon="@drawable/quickgrade"
-        android:label="QuickGrade Teacher"
+        android:label="TSEKSUHA"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity android:name=".TeacherActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"

@@ -1,22 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#174738"><link rel="apple-touch-icon" href="./dashboard/icon-192.png"><title>Blank answer sheets · QuickGrade</title><style>
-:root{font:16px/1.5 'Century Gothic',Avenir,system-ui,sans-serif;color:#17332c;background:#f4f6f2;--green:#174738;--soft:#deeae1;--rule:#cad6ce;--muted:#51675b;--gold:#ffda65}*{box-sizing:border-box}
-body{margin:0}button,a,select,input{font:inherit}a{color:var(--green)}header{position:relative;border-bottom:1px solid var(--rule);background:#fff}header>div,main,footer{width:min(1160px,calc(100% - 40px));margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:72px}
-.wordmark{font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.055em;display:inline-flex;align-items:center;gap:10px}.emblem{width:36px;height:36px;background:var(--green);color:var(--gold);display:grid;place-items:center;border-radius:10px;font-weight:800;font-size:.87rem;letter-spacing:-.04em}.account{font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:1px solid #688574}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#202020"><link rel="apple-touch-icon" href="./dashboard/icon-192.png"><link rel="icon" href="./dashboard/icon-192.png"><title>TSEKSUHA · Blank answer sheets</title><style>
+:root{font:16px/1.5 'Century Gothic',Avenir,system-ui,sans-serif;color:#202020;background:#f8f7f3;--ink:#202020;--soft:#fff3c6;--rule:#dedbd1;--muted:#575757;--gold:#ffc400}*{box-sizing:border-box}
+body{margin:0}button,a,select,input{font:inherit}a{color:var(--ink)}header{position:relative;background:var(--ink);border-bottom:4px solid var(--gold)}header>div,main,footer{width:min(1160px,calc(100% - 40px));margin:auto}header>div{display:flex;align-items:center;justify-content:space-between;gap:15px;min-height:72px}
+.wordmark{font-weight:800;font-size:1.35rem;text-decoration:none;letter-spacing:-.055em;display:inline-flex;align-items:center;gap:10px}.account{font-weight:700;font-size:.95rem;text-decoration:none;border-bottom:1px solid #202020}
 main{padding:clamp(28px,6vw,70px) 0}.layout{display:grid;grid-template-columns:minmax(270px,.78fr) minmax(330px,1.22fr);gap:clamp(24px,7vw,86px);align-items:start}
 h1{font-size:clamp(2.55rem,5.4vw,4.7rem);letter-spacing:-.07em;line-height:1.01;margin:0 0 18px;font-weight:750}
 p{color:var(--muted);margin:9px 0 24px}.builder{margin-top:30px;border-top:1px solid var(--rule);padding-top:24px}
 label{display:block;font-size:.89rem;font-weight:720;margin:0 0 7px}.field{margin-bottom:17px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-input,select{width:100%;max-width:100%;padding:11px 13px;background:#fff;border:1px solid #a7b8ab;border-radius:9px;color:#163a2d;min-height:47px}button{border:1px solid transparent;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}.primary{background:var(--green);color:#fff}.secondary{background:#fff;border-color:var(--rule);color:var(--green)}
+input,select{width:100%;max-width:100%;padding:11px 13px;background:#fff;border:1px solid #bdbbb4;border-radius:9px;color:#242424;min-height:47px}button{border:1px solid transparent;border-radius:9px;padding:12px 20px;font-weight:750;cursor:pointer}.primary{background:var(--gold);color:var(--ink)}.secondary{background:#fff;border-color:var(--rule);color:var(--ink)}
 .controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:7px}button:hover,.account:hover{filter:brightness(.92)}:focus-visible{outline:3px solid #997214;outline-offset:3px}.hint{font-size:.91rem;color:var(--muted);min-height:1.3em;margin-top:14px}
-.preview{background:#e2eae3;border:1px solid #c7d3c9;border-radius:19px;padding:18px clamp(18px,3vw,34px) 30px}.previewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.previewhead h2{font-size:1rem;margin:0}.previewhead span{font-size:.83rem;color:#3d5849}
-#sheetSvg{background:white;box-shadow:0 5px 17px #1c3e3021;width:100%;display:block;height:auto}
+.preview{background:#efede7;border:1px solid #dedbd1;border-radius:19px;padding:18px clamp(18px,3vw,34px) 30px}.previewhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.previewhead h2{font-size:1rem;margin:0}.previewhead span{font-size:.83rem;color:#505050}
+#sheetSvg{background:white;box-shadow:0 5px 17px #17171721;width:100%;display:block;height:auto}
 aside{border-top:1px solid var(--rule);margin-top:27px;padding-top:17px;}aside p{margin:3px 0 7px;font-size:.93rem}aside a{font-weight:700}.hide{display:none}
 footer{border-top:1px solid var(--rule);padding:17px 0 25px;color:var(--muted);font-size:.87rem}
 @media(max-width:740px){.layout{grid-template-columns:1fr;gap:25px}.builder{margin-top:21px}header>div{min-height:62px}.preview{padding:16px 18px 22px}main{padding:30px 0}.account{font-size:.88rem}}
 @media print{@page{size:Letter portrait;margin:0}html,body,main,.layout,.preview{width:100%!important;height:auto;margin:0!important;padding:0!important;display:block!important;background:#fff!important;border:0!important}.intake,header,.previewhead,footer{display:none!important}.preview{box-shadow:none!important}.preview svg{width:8.5in!important;height:11in!important;box-shadow:none!important}}
-header nav{display:flex;gap:clamp(10px,3vw,26px);align-items:center;flex-wrap:wrap;justify-content:flex-end}@media(max-width:480px){header>div{width:calc(100% - 24px);gap:10px}.wordmark{font-size:1.05rem;gap:6px}.account{font-size:.8rem}.emblem{width:29px;height:29px}}
+header nav{display:flex;gap:clamp(10px,3vw,26px);align-items:center;flex-wrap:wrap;justify-content:flex-end}@media(max-width:480px){header>div{width:calc(100% - 24px);gap:10px}.wordmark{font-size:1.05rem;gap:6px}.account{font-size:.8rem}}
+.wordmark{color:var(--gold);font-weight:900;letter-spacing:-.035em;font-size:1.45rem;line-height:1.15;gap:8px;padding:10px 0}
+.wordmark small{display:block;color:#fff;font:500 .81rem/1.35 system-ui,sans-serif;letter-spacing:0;margin-top:3px}
+.account{color:white;border-bottom-color:var(--gold);padding:4px 0}
+@media(max-width:610px){
+  header>div{display:grid;gap:0;justify-content:stretch}
+  header nav{justify-content:flex-start;gap:26px;padding:0 0 12px 10px}
+  .wordmark{font-size:1.3rem}.wordmark small{font-size:.76rem}
+  .account{font-size:.9rem}main{padding-top:24px}
+}
 </style></head>
-<body><header><div><a class="wordmark" href="./"><span class="emblem" aria-hidden="true">QG</span>QuickGrade</a><nav aria-label="Accounts"><a class="account" href="./dashboard/">Teacher sign-in</a><a class="account" href="./master/">Master account</a></nav></div></header>
+<body><header><div><a class="wordmark" href="./"><img width="56" height="56" src="./dashboard/icon-192.png" alt=""><span>TSEKSUHA<small>Gaano man kalayo, abot ng teknolohiya.</small></span></a><nav aria-label="Accounts"><a class="account" href="./dashboard/">Teacher sign-in</a><a class="account" href="./master/">Master account</a></nav></div></header>
 <main><div class="layout"><section class="intake"><h1>Blank answer sheets</h1><p>Make a printable bubble sheet for your quiz. You can download or print it without an account.</p><div class="builder">
 <div class="field"><label for="title">Sheet title</label><input id="title" maxlength="60" value="Answer Sheet"></div>
 <div class="pair"><div class="field"><label for="count">Questions</label><select id="count"><option>10</option><option>20</option><option selected>30</option><option>40</option><option>50</option><option>60</option></select></div>
@@ -24,7 +33,7 @@ header nav{display:flex;gap:clamp(10px,3vw,26px);align-items:center;flex-wrap:wr
 <div class="controls"><button class="primary" id="download">Download PDF</button><button class="secondary" id="print">Print sheet</button></div>
 <div class="hint" role="status" id="hint"></div></div>
 <aside><b>Grading a class?</b><p>Save answer keys, scan papers, and see your class results in your teacher account.</p><a href="./dashboard/" >Open teacher dashboard</a></aside></section>
-<section class="preview" aria-label="Answer sheet preview"><div class="previewhead"><h2>Print preview</h2><span>Short bond · US Letter</span></div><svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of the blank answer sheet"></svg></section></div></main><footer>QuickGrade · Classroom assessment</footer>
+<section class="preview" aria-label="Answer sheet preview"><div class="previewhead"><h2>Print preview</h2><span>Short bond · US Letter</span></div><svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Preview of the blank answer sheet"></svg></section></div></main><footer>TSEKSUHA · Classroom assessment</footer>
 <script src="./android.js"></script>
 <script>
 'use strict';
@@ -83,7 +92,7 @@ function formSvg(q,copyLabel){
   for(const p of template.markerCenters){
     out+='<rect x="'+(p.x-CLEAR_MARKER/2)+'" y="'+(p.y-CLEAR_MARKER/2)+'" width="'+CLEAR_MARKER+'" height="'+CLEAR_MARKER+'" fill="#000"/>';
   }
-  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">QUICKGRADE</text>'+
+  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">TSEKSUHA</text>'+
     '<text x="135" y="'+titleY+'" font-size="'+titleSize+'" font-weight="700"'+squeeze+'>'+esc(title)+'</text>'+
     '<text x="862" y="'+brandY+'" text-anchor="end" font-size="11" font-weight="700">'+(half?'COPY '+copyLabel:'ANSWER SHEET')+'</text>'+
     '<text x="862" y="'+titleY+'" text-anchor="end" font-size="14" font-weight="700">'+q.n+' items · A–'+letters[letters.length-1]+'</text>';
@@ -123,7 +132,7 @@ function renderSheet(){
 function sheetFileStem(){
   const q=getQuiz();
   const title=String(q.title||'Answer_Sheet').trim().replace(/[^a-z0-9._-]+/gi,'_').replace(/^_+|_+$/g,'')||'Answer_Sheet';
-  return `QuickGrade_${title}_${q.n}Q_${quizLetters(q).join('')}`;
+  return `TSEKSUHA_${title}_${q.n}Q_${quizLetters(q).join('')}`;
 }
 function canvasBlob(canvas,type,quality){
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create file')),type,quality));
@@ -159,7 +168,7 @@ function makeSinglePageJpegPdf(jpegBytes,imgW,imgH){
   const enc=new TextEncoder(),chunks=[];let total=0;const offsets=[0];
   const push=b=>{chunks.push(b);total+=b.length};
   const text=t=>push(enc.encode(t));
-  text('%PDF-1.4\n% QuickGrade\n');
+  text('%PDF-1.4\n% TSEKSUHA\n');
   offsets[1]=total;text('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
   offsets[2]=total;text('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
   const pageW=612,pageH=792,drawW=pageW,drawH=pageH,y=0;

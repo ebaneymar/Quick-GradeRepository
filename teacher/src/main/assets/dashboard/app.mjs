@@ -21,7 +21,7 @@ function runForm(form,notice,handler){
     const button=form.querySelector('[type="submit"]');
     if(button.disabled)return;
     button.disabled=true;notice.textContent='';
-    try{await handler(form);}catch(error){notice.textContent=error.message||'QuickGrade could not complete that action.';}
+    try{await handler(form);}catch(error){notice.textContent=error.message||'TSEKSUHA could not complete that action.';}
     finally{button.disabled=false;}
   });
 }
@@ -51,7 +51,7 @@ let shellPromise;
 async function addWorkspace(){
   if(!shellPromise)shellPromise=Promise.all(['workspace.html','dialogs.html'].map(async file=>{
     const r=await fetch(new URL(file,import.meta.url));
-    if(!r.ok)throw Error('Close and reopen QuickGrade to load the dashboard.');
+    if(!r.ok)throw Error('Close and reopen TSEKSUHA to load the dashboard.');
     return r.text();
   })).then(parts=>{for(const html of parts)document.body.insertAdjacentHTML('beforeend',html);})
     .catch(error=>{shellPromise=undefined;throw error;});
@@ -126,7 +126,7 @@ function configureBackup(){
     if(workspace.account.role==='master')value.teachers=workspace.teachers;
     const envelope=await protect(pass,value,'QuickGrade class backup v1');
     const blob=new Blob([JSON.stringify({format:'quickgrade-protected-v1',...envelope})],{type:'application/json'});
-    const name='QuickGrade_'+new Date().toISOString().slice(0,10)+'_Backup.json';
+    const name='TSEKSUHA_'+new Date().toISOString().slice(0,10)+'_Backup.json';
     const saved=await window.saveAndroidFile(blob,name);
     $('importStatus').textContent=saved?'Backup saved. Keep the file and its password.':'Backup was not saved.';
   };
@@ -136,7 +136,7 @@ function configureBackup(){
     let value;
     try{value=await unlock(pass,file,'QuickGrade class backup v1');}
     catch{throw Error('Check the backup password and try again.');}
-    if(value.owner!==workspace.account.id)throw Error('This protected backup belongs to a different QuickGrade account.');
+    if(value.owner!==workspace.account.id)throw Error('This protected backup belongs to a different TSEKSUHA account.');
     if(workspace.account.role==='master' && Array.isArray(value.teachers)){
       const restored=[];
       for(const t of value.teachers){const c=await verifyTeacher(t.certificate);
@@ -175,7 +175,7 @@ async function enter(session,openTeachers=false){
   if(account.role==='master')document.querySelector('#home .pagehead h1').textContent='Master dashboard';
   if(openTeachers) $('manageTeachersButton').click();
   if(!isMasterPage)history.replaceState(null,'',new URL('../dashboard/',location.href));
-  document.title=(account.role==='master'?'Master dashboard':'Teacher dashboard')+' · QuickGrade';
+  document.title=(account.role==='master'?'Master dashboard':'Teacher dashboard')+' · TSEKSUHA';
   $('accountExit').onclick=async()=>{
     try{await workspace.flush();}
     catch(error){workspace.status(error.message,true);return;}
@@ -191,13 +191,13 @@ function parseLink(text){
   try {url=new URL(text.trim());} catch {throw Error('Paste the full invitation link from your master.');}
   const code=new URLSearchParams(url.hash.slice(1)).get('invite');
   if(url.origin!=='https://ebaneymar.github.io' || url.pathname!=='/Quick-GradeRepository/account/' || !code){
-    throw Error('Use the QuickGrade invitation link your master sent you.');
+    throw Error('Use the TSEKSUHA invitation link your master sent you.');
   }
   return code;
 }
 async function boot(){
-  if(!window.isSecureContext || !window.crypto?.subtle)throw Error('Update Android System WebView, then reopen QuickGrade.');
-  if(window.top!==window.self)throw Error('Open this QuickGrade address in its own browser tab to sign in.');
+  if(!window.isSecureContext || !window.crypto?.subtle)throw Error('Update Android System WebView, then reopen TSEKSUHA.');
+  if(window.top!==window.self)throw Error('Open this TSEKSUHA address in its own browser tab to sign in.');
   if($('switchInvite'))$('switchInvite').onclick=()=>showGate('invite');
   document.body.dataset.master=(await hasMaster())?'yes':'no';
   $('switchSetup').onclick=()=>showGate('setup');$('switchLogin').onclick=()=>showGate('login');
@@ -205,7 +205,7 @@ async function boot(){
   runForm($('loginForm'),$('gateNotice'),async f=>enter(await signIn(get(f,'username'),get(f,'password'))));
   runForm($('setupForm'),$('gateNotice'),async f=>{
     const file=f.elements.keyFile.files[0];
-    if(file?.size>8192)throw Error('Select the small QuickGrade GitHub master key text file.');
+    if(file?.size>8192)throw Error('Select the small GitHub master key text file.');
     const value=get(f,'ownerKey').trim()||(file?await file.text():'');
     const name=get(f,'name').trim();if(!name)throw Error('Enter your name.');
     const username=normalizeUsername(get(f,'username')),password=passwordMatch(f);
@@ -221,4 +221,4 @@ async function boot(){
     await enter(await newAccount(profile,password));
   });
 }
-boot().catch(error=>{for(const f of document.querySelectorAll('#gate form'))f.hidden=true;$('gateNotice').textContent=error.message||'Allow this site to use browser storage, then reload QuickGrade.';});
+boot().catch(error=>{for(const f of document.querySelectorAll('#gate form'))f.hidden=true;$('gateNotice').textContent=error.message||'Allow this site to use browser storage, then reload TSEKSUHA.';});

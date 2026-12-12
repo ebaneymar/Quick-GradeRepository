@@ -38,7 +38,7 @@ window.addEventListener('load', () => {
     const gate = document.getElementById('gate');
     const notice = document.getElementById('gateNotice');
     if (gate && !gate.querySelector('form:not([hidden])') && !notice.textContent) {
-      notice.textContent = 'Update Android System WebView in Google Play, then reopen QuickGrade.';
+      notice.textContent = 'Update Android System WebView in Google Play, then reopen TSEKSUHA.';
     }
   }, 5000);
 });

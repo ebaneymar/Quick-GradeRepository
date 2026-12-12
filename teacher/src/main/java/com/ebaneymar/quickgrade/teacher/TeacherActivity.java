@@ -48,7 +48,7 @@ public final class TeacherActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(243, 246, 242));
+        web.setBackgroundColor(Color.rgb(248, 247, 243));
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -221,13 +221,13 @@ public final class TeacherActivity extends Activity {
             runOnUiThread(() -> fullscreen(false));
         }
         @JavascriptInterface public void copyInvitation(String link) {
-            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("QuickGrade invitation", link));
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("TSEKSUHA invitation", link));
         }
         @JavascriptInterface public void printSheet() {
             runOnUiThread(() -> {
                 PrintManager print = getSystemService(PrintManager.class);
                 if (print == null) { message("Save a PDF to print on another device."); return; }
-                print.print("QuickGrade sheet", web.createPrintDocumentAdapter("QuickGrade sheet"),
+                print.print("TSEKSUHA sheet", web.createPrintDocumentAdapter("TSEKSUHA sheet"),
                         new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.NA_LETTER)
                                 .setMinMargins(PrintAttributes.Margins.NO_MARGINS).build());
             });

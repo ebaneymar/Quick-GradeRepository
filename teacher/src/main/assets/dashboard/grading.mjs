@@ -181,7 +181,7 @@ $('#importPasteBtn').onclick=()=>{
 };
 $('#downloadCsvRosterBtn').onclick=()=>{
   const csv='Student ID,Learner Name,Grade Level,Section,Sex (Optional),Active\r\n001,Juan Dela Cruz,Grade 2,A,,Yes\r\n';
-  downloadBlob(new Blob([csv],{type:'text/csv'}),'QuickGrade_Student_Roster_Template.csv');
+  downloadBlob(new Blob([csv],{type:'text/csv'}),'TSEKSUHA_Student_Roster_Template.csv');
 };
 $('#clearStudentsBtn').onclick=()=>{
   if(confirm('Clear the entire roster from this account on this device?')){state.students=[];saveMeta();renderStudents();}
@@ -282,7 +282,7 @@ function formSvg(q,copyLabel){
   for(const p of template.markerCenters){
     out+='<rect x="'+(p.x-CLEAR_MARKER/2)+'" y="'+(p.y-CLEAR_MARKER/2)+'" width="'+CLEAR_MARKER+'" height="'+CLEAR_MARKER+'" fill="#000"/>';
   }
-  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">QUICKGRADE</text>'+
+  out+='<text x="135" y="'+brandY+'" font-size="12" font-weight="700" letter-spacing="1.7">TSEKSUHA</text>'+
     '<text x="135" y="'+titleY+'" font-size="'+titleSize+'" font-weight="700"'+squeeze+'>'+esc(title)+'</text>'+
     '<text x="862" y="'+brandY+'" text-anchor="end" font-size="11" font-weight="700">'+(half?'COPY '+copyLabel:'ANSWER SHEET')+'</text>'+
     '<text x="862" y="'+titleY+'" text-anchor="end" font-size="14" font-weight="700">'+q.n+' items · A–'+letters[letters.length-1]+'</text>';
@@ -322,7 +322,7 @@ function renderSheet(){
 function sheetFileStem(){
   const q=getQuiz();
   const title=String(q.title||'Answer_Sheet').trim().replace(/[^a-z0-9._-]+/gi,'_').replace(/^_+|_+$/g,'')||'Answer_Sheet';
-  return `QuickGrade_${title}_${q.n}Q_${quizLetters(q).join('')}`;
+  return `TSEKSUHA_${title}_${q.n}Q_${quizLetters(q).join('')}`;
 }
 function canvasBlob(canvas,type,quality){
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Could not create file')),type,quality));
@@ -358,7 +358,7 @@ function makeSinglePageJpegPdf(jpegBytes,imgW,imgH){
   const enc=new TextEncoder(),chunks=[];let total=0;const offsets=[0];
   const push=b=>{chunks.push(b);total+=b.length};
   const text=t=>push(enc.encode(t));
-  text('%PDF-1.4\n% QuickGrade\n');
+  text('%PDF-1.4\n% TSEKSUHA\n');
   offsets[1]=total;text('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
   offsets[2]=total;text('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
   const pageW=612,pageH=792,drawW=pageW,drawH=pageH,y=0;
@@ -1236,7 +1236,7 @@ $('#csvBtn').onclick=()=>{
   if(!state.history.length)return alert('No saved scans yet.');
   const rows=[['Date','Student','Quiz','Score','Total','Percent','Answers']];
   state.history.forEach(h=>rows.push([h.ts,h.student,h.quizTitle,h.score,h.total,h.pct,h.answers.map(a=>a||'').join(' ')]));
-  downloadBlob(new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n')],{type:'text/csv'}),'QuickGrade_Scores.csv');
+  downloadBlob(new Blob([rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n')],{type:'text/csv'}),'TSEKSUHA_Scores.csv');
 };
 $('#clearHistoryBtn').onclick=async()=>{
   if(!confirm('Delete all scores from this account on this device? Scan photos on this device will also be deleted.'))return;
@@ -1308,7 +1308,7 @@ $('#downloadWordBtn').onclick=()=>{
     <div class="right">Noted by:<div class="name">${wordEscape($('#reportNoted').value)}</div><div class="role">${wordEscape($('#reportNotedRole').value)}</div></div>
   </div>
   </body></html>`;
-  downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),'QuickGrade_MPS_Mean_SD_Report.doc');
+  downloadBlob(new Blob(['\ufeff',html],{type:'application/msword'}),'TSEKSUHA_MPS_Mean_SD_Report.doc');
 };
 
 // ---------- Full backup / restore ----------
@@ -1330,7 +1330,7 @@ $('#restoreInput').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   try{
     const backup=await workspace.importBackup(JSON.parse(await file.text())),meta=backup.meta;
-    if(!meta||!Array.isArray(meta.quizzes)||!Array.isArray(meta.students)||!Array.isArray(meta.history))throw Error('Choose a QuickGrade full backup.');
+    if(!meta||!Array.isArray(meta.quizzes)||!Array.isArray(meta.students)||!Array.isArray(meta.history))throw Error('Choose a TSEKSUHA full backup.');
     const normalized=workspace.cache.snapshot(meta);
     let count=0;
     for(const [key,value] of normalized){
@@ -1344,7 +1344,7 @@ $('#restoreInput').onchange=async e=>{
       await dbPut(id,dataURLToBlob(data));workspace.cache.markPhoto(id);
     }
     workspace.refresh(true);await workspace.changed();$('#importStatus').textContent=count+' new records imported. Existing records were kept.';
-  }catch(err){$('#importStatus').textContent=err.message||'Import failed. Choose the backup from the QuickGrade app.';}
+  }catch(err){$('#importStatus').textContent=err.message||'Import failed. Choose the backup from the TSEKSUHA app.';}
   e.target.value='';
 };
 function downloadBlob(blob,name){
