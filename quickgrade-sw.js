@@ -1,8 +1,8 @@
 const root=new URL('./',self.location.href);
 const prefix='quickgrade.github.shell.'+root.pathname+'.';
-const name=prefix+'1';
+const name=prefix+'tseksuha-1.8.0';
 const paths=['./','master/','account/','dashboard/','master/authority.json','quickgrade.webmanifest',
-  ...['app.mjs','vault.mjs','crypto.mjs','grading.mjs','workspace-cache.mjs','record-format.mjs','workspace.html','dialogs.html','grading.css','dashboard.css','access.css','favicon.svg','icon-192.png','icon-512.png'].map(file=>'dashboard/'+file)];
+  ...['app.mjs','vault.mjs','crypto.mjs','grading.mjs','workspace-cache.mjs','record-format.mjs','workspace.html','dialogs.html','grading.css','dashboard.css','access.css','favicon.svg','tseksuha.png','icon-192.png','icon-512.png'].map(file=>'dashboard/'+file)];
 const urls=new Set(paths.map(path=>new URL(path,root).href));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const cache=await caches.open(name);

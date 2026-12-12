@@ -59,7 +59,7 @@ let authorityPromise;
 async function authority() {
   if (!authorityPromise) authorityPromise=(async()=>{
     const response=await fetch(new URL('../master/authority.json',import.meta.url));
-    if(!response.ok) throw Error('Open QuickGrade once while online to load the master verification key.');
+    if(!response.ok) throw Error('Open TSEKSUHA once while online to load the master verification key.');
     const data=await response.json();
     const {kty,crv,x,y}=data.publicKey;
     const publicKey={kty,crv,x,y};
@@ -70,13 +70,13 @@ async function authority() {
 }
 export async function masterSecret(input) {
   const match=String(input).match(/\bQGM1-([A-Za-z0-9_-]{43})(?![A-Za-z0-9_-])/);
-  if (!match) throw Error('Select your QuickGrade GitHub master key file or paste its QGM1 key.');
+  if (!match) throw Error('Select your GitHub master key file or paste its QGM1 key.');
   const {id}=await authority();
   try {
     const profile={role:'master',id,privateKey:match[1]};
     await validateProfile(profile);
     return profile;
-  } catch { throw Error('This key does not match the QuickGrade master account.'); }
+  } catch { throw Error('This key does not match the TSEKSUHA master account.'); }
 }
 async function signingKey(secret) {
   const {publicKey}=await authority();
@@ -99,7 +99,7 @@ export async function registerTeacher(master,name,username,temporary) {
 export async function verifyTeacher(certificate) {
   const {key}=await authority();
   if(!certificate || typeof certificate.body!=='string' || certificate.body.length>1800 ||
-    !await crypto.subtle.verify(signature,key,bytes(certificate.sig),utf8.encode(certificate.body))) throw Error('This invitation was not issued by your QuickGrade master.');
+    !await crypto.subtle.verify(signature,key,bytes(certificate.sig),utf8.encode(certificate.body))) throw Error('This invitation was not issued by your TSEKSUHA master.');
   const claim=unpack(certificate.body);
   if(!validTeacher(claim)) throw Error('Invalid teacher account.');
   return claim;

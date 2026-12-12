@@ -1,11 +1,11 @@
-<header class="top"><a class="identity" href="../"><span class="gate-mark">QG</span>QuickGrade</a><div class="account-links"><span id="accountName"></span><button type="button" class="outline-btn" id="manageTeachersButton" hidden>Manage teachers</button><button type="button" class="link-btn" id="passwordButton">Change password</button><button type="button" class="outline-btn" id="accountExit">Sign out</button></div></header>
+<header class="top"><a class="identity" href="../"><img src="../dashboard/icon-192.png" alt="" width="36" height="36">TSEKSUHA</a><div class="account-links"><span id="accountName"></span><button type="button" class="outline-btn" id="manageTeachersButton" hidden>Manage teachers</button><button type="button" class="link-btn" id="passwordButton">Change password</button><button type="button" class="outline-btn" id="accountExit">Sign out</button></div></header>
 <div class="wrap">
   <nav class="nav">
-    <button class="active" data-page="home">Dashboard</button>
+    <button class="active" data-page="home">Home</button>
     <button data-page="students">Students</button>
-    <button data-page="key">Quizzes &amp; keys</button>
-    <button data-page="sheet">Answer sheets</button>
-    <button data-page="scan">Scan papers</button>
+    <button data-page="key">Quiz keys</button>
+    <button data-page="sheet">Sheets</button>
+    <button data-page="scan">Scan</button>
     <button data-page="history">Scores</button>
     <button data-page="reports">Reports</button>
   </nav>
@@ -18,8 +18,8 @@
       <div class="toolbar"><button id="goScan" class="btn primary">Scan a paper</button><button id="homeSheet" class="btn soft">Open answer sheet</button></div></div>
       <div class="card third"><h2>Prepare a quiz</h2><p>Choose the question count and enter the correct answers before you scan.</p><button id="homeNew" class="btn dark">Create quiz</button><p><a id="homeKeys" href="#key">Edit active answer key</a></p></div>
       <div class="card"><h2>Recent scores</h2><div id="recentScores" class="recent"></div><button class="btn soft" id="homeScores">View scores and item analysis</button></div>
-      <div class="card half"><h2>Back up or move class records</h2><p>Export a password-protected backup to move scores, rosters, and scan photos to another device. You can also import older QuickGrade JSON backups.</p><div class="toolbar"><label class="btn soft import-btn">Import QuickGrade backup<input type="file" id="restoreInput" accept=".json,application/json" hidden></label><button class="btn soft" id="backupBtn">Export backup</button></div><p class="small" id="importStatus" role="status"></p></div>
-      <div class="card half"><h2>Offline scanning</h2><p>Open QuickGrade once while online to set up offline scanning. This browser keeps the scores and photos. Export a backup before clearing browser data or changing devices.</p><span id="storageText" class="small"></span><div class="storagebar"><div id="storageFill"></div></div></div>
+      <div class="card half"><h2>Back up or move class records</h2><p>Export a password-protected backup to move scores, rosters, and scan photos to another device. You can also import older QuickGrade JSON backups.</p><div class="toolbar"><label class="btn soft import-btn">Import backup<input type="file" id="restoreInput" accept=".json,application/json" hidden></label><button class="btn soft" id="backupBtn">Export backup</button></div><p class="small" id="importStatus" role="status"></p></div>
+      <div class="card half"><h2>Offline scanning</h2><p>Open TSEKSUHA once while online to set up offline scanning. This browser keeps the scores and photos. Export a backup before clearing browser data or changing devices.</p><span id="storageText" class="small"></span><div class="storagebar"><div id="storageFill"></div></div></div>
     </div>
   </section>
 
@@ -32,13 +32,13 @@
           <div><label for="studentIdEntry">Student ID / LRN</label><input id="studentIdEntry" placeholder="Optional"></div>
           <div><label for="studentNameEntry">Learner Name</label><input id="studentNameEntry" placeholder="Required"></div>
           <div><label for="studentGradeEntry">Grade Level</label><input id="studentGradeEntry" value="Grade 2"></div>
-          <div><label for="studentSectionEntry">Section</label><input id="studentSectionEntry" value="JAA"></div>
+          <div><label for="studentSectionEntry">Section</label><input id="studentSectionEntry" placeholder="Section"></div>
         </div>
         <button class="btn primary" id="addStudentBtn" style="margin-top:10px">Add Student</button>
         <hr>
         <h3>Mass entry from Excel</h3>
         <p class="small">Fill the Excel template, then copy the rows from Excel and paste them below. Columns: Student ID, Learner Name, Grade Level, Section.</p>
-        <textarea id="bulkStudents" placeholder="001[TAB]Juan Dela Cruz[TAB]Grade 2[TAB]JAA&#10;002[TAB]Maria Santos[TAB]Grade 2[TAB]JAA"></textarea>
+        <textarea id="bulkStudents" placeholder="001[TAB]Juan Dela Cruz[TAB]Grade 2[TAB]A&#10;002[TAB]Maria Santos[TAB]Grade 2[TAB]A"></textarea>
         <div class="toolbar">
           <button class="btn primary" id="importPasteBtn">Import Pasted Rows</button>
           <button class="btn soft" id="downloadCsvRosterBtn">Download CSV Template</button>
@@ -106,7 +106,7 @@
       </div>
       <div class="notice good" style="margin-top:10px">For up to 30 items, one short-bond (Letter) page prints two copies. Center the yellow guide on one copy, or cut along the dashed line.</div>
       <div class="sheet-wrap" style="margin-top:12px">
-        <svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" aria-label="QuickGrade answer sheet"></svg>
+        <svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" aria-label="TSEKSUHA answer sheet"></svg>
       </div>
     </div>
   </section>
@@ -119,7 +119,7 @@
         <select id="scanQuiz"></select>
         <label for="scanStudent">Student name / ID</label>
         <input id="scanStudent" list="studentList" placeholder="Start typing learner name">
-        <button class="hero-scan" id="liveCameraBtn" style="margin-top:12px">📷 <span>START FULL-SCREEN SCAN</span></button>
+        <button class="hero-scan" id="liveCameraBtn" style="margin-top:12px"><span>Start camera scan</span></button>
         <label class="filelabel" style="margin-top:8px;background:#f4efe1;border:1px solid #e4dbc2">Choose Existing Photo<input id="photoInput" type="file" accept="image/*"></label>
         <div id="scanStatus" class="notice" style="margin-top:10px">Center the yellow guide on one answer sheet. Keep its four black squares and sheet code visible.</div>
         <label style="display:flex;align-items:center;gap:8px;margin-top:11px">
@@ -129,7 +129,7 @@
 
       <div class="card half">
         <h3>Automatic scanning</h3>
-        <p class="small">Tap <b>Start Full-Screen Scan</b>, point the rear camera at one complete form, and hold still. The corners and form code turn green when detected. There is no capture button.</p>
+        <p class="small">Tap <b>Start camera scan</b>, point the rear camera at one complete form, and hold still. The corners and form code turn green when detected. There is no capture button.</p>
         <div class="notice good">For best results: good lighting, paper flat, no cropped corners, and dark shaded bubbles.</div>
       </div>
 
@@ -167,13 +167,17 @@
     <div class="grid">
       <div class="card half">
         <h2>MPS / Mean / SD Report</h2>
-        <p class="small">QuickGrade calculates these automatically from the saved raw scores of each quiz.</p>
+        <p class="small">TSEKSUHA calculates these automatically from the saved raw scores of each quiz.</p>
+        <label for="reportSchool">School name</label>
+        <input id="reportSchool" placeholder="Optional" maxlength="180">
+        <label for="reportAddress">School address</label>
+        <input id="reportAddress" placeholder="Optional" maxlength="240">
         <label for="reportHeading">Report heading</label>
         <input id="reportHeading" value="1st Trimester MPS">
         <label for="reportAssessment">Assessment</label>
         <input id="reportAssessment" value="1st Summative Test">
         <label for="reportGradeSection">Grade / Section</label>
-        <input id="reportGradeSection" value="Grade 2 – JAA">
+        <input id="reportGradeSection" placeholder="Grade and section">
         <div class="roster-grid">
           <div><label for="reportPrepared">Prepared by</label><input id="reportPrepared" value=""></div>
           <div><label for="reportPreparedRole">Position</label><input id="reportPreparedRole" value="Teacher I"></div>
@@ -208,7 +212,7 @@
   <div class="scanner-shade"></div>
   <div id="scannerGuide" class="scanner-guide"><div class="scanner-corners"></div></div>
   <div class="camera-top">
-    <div><b>QuickGrade Scanner</b><br><span id="scanHint">Center one answer sheet in the yellow guide</span></div>
+    <div><b>TSEKSUHA Scanner</b><br><span id="scanHint">Center one answer sheet in the yellow guide</span></div>
     <button class="camera-close" id="stopCamBtn" type="button" aria-label="Close camera">×</button>
   </div>
   <div class="camera-bottom"><div id="cameraStatus" class="camera-status" aria-live="polite">Starting rear camera…</div></div>
