@@ -71,7 +71,7 @@
         <input id="quizSubject" placeholder="e.g. Mathematics">
         <div class="row">
           <div style="flex:1;min-width:140px"><label for="questionCount">Questions</label><select id="questionCount">
-            <option>10</option><option>20</option><option>30</option><option>40</option><option selected>50</option><option>60</option>
+            <option>10</option><option>15</option><option>20</option><option>25</option><option>30</option><option>35</option><option>40</option><option>45</option><option selected>50</option><option>55</option><option>60</option>
           </select></div>
           <div style="flex:1;min-width:140px"><label for="choiceCount">Choices</label><select id="choiceCount"><option value="4">A–D</option><option value="5">A–E</option></select></div>
           <div style="flex:1;min-width:150px"><label for="passingPct">Passing score %</label><input id="passingPct" type="number" min="1" max="100" value="75"></div>
@@ -96,7 +96,7 @@
   <section id="sheet" class="page">
     <div class="card">
       <div class="row">
-        <div><h2>Printable Answer Sheet</h2><div class="small muted">Short bond / US Letter · matches the active quiz</div></div>
+        <div><h2>Printable Answer Sheet</h2><div class="small muted"><span id="paperLabel"></span> · active quiz</div></div>
         <div class="toolbar right" style="justify-content:flex-end">
           <button class="btn primary" id="downloadSheetPdfBtn">Download PDF</button>
           <button class="btn soft" id="downloadSheetDocBtn">Word (.doc)</button>
@@ -104,7 +104,12 @@
           <button class="btn soft" id="printSheetBtn">Print</button>
         </div>
       </div>
-      <div class="notice good" style="margin-top:10px">For up to 30 items, one short-bond (Letter) page prints two copies. Center the yellow guide on one copy, or cut along the dashed line.</div>
+      <div style="max-width:340px;margin-top:12px"><label for="sheetStyle">Print layout</label><select id="sheetStyle">
+<option value="standard">A4 · Standard bubbles</option>
+<option value="large">A4 · Large bubbles</option>
+<option value="economy">A4 · Economy (4 copies)</option>
+<option value="letter">Short bond · Classic</option></select></div>
+      <div class="notice good" id="sheetHint" role="status" style="margin-top:10px"></div>
       <div class="sheet-wrap" style="margin-top:12px">
         <svg id="sheetSvg" viewBox="0 0 1000 1294" xmlns="http://www.w3.org/2000/svg" aria-label="TSEKSUHA answer sheet"></svg>
       </div>
