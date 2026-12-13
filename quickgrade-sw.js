@@ -1,6 +1,6 @@
 const root=new URL('./',self.location.href);
 const prefix='quickgrade.github.shell.'+root.pathname+'.';
-const name=prefix+'tseksuha-1.9.0';
+const name=prefix+'tseksuha-1.9.1';
 const paths=['./','master/','account/','dashboard/','master/authority.json','quickgrade.webmanifest',
   ...['app.mjs','vault.mjs','crypto.mjs','grading.mjs','sheets.mjs','workspace-cache.mjs','record-format.mjs','workspace.html','dialogs.html','grading.css','dashboard.css','access.css','favicon.svg','tseksuha.png','icon-192.png','icon-512.png'].map(file=>'dashboard/'+file)];
 const urls=new Set(paths.map(path=>new URL(path,root).href));

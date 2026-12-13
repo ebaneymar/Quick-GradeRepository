@@ -54,6 +54,7 @@ function refreshSelectors(){
   $('#analysisQuiz').value=state.activeQuizId;
 }
 function switchPage(id){
+  if(id!=='scan'&&!photoTarget.hidden)hidePhotoTarget();
   if(id!=='scan' && ($('#cameraOverlay').classList.contains('open') || $('#scan').classList.contains('active')))stopCamera();
   $$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   $$('.page').forEach(p=>p.classList.toggle('active',p.id===id));
@@ -270,6 +271,27 @@ const dbEntries=()=>workspace.photos.entries();
 
 // ---------- Camera/photo ----------
 $('#scanQuiz').onchange=e=>{resetScan();state.activeQuizId=e.target.value;saveMeta();refreshSelectors()};
+const photoTarget=$('#photoTarget');
+function hidePhotoTarget(){
+  photoTarget.hidden=true;photoTarget.onclick=null;
+  photoTarget.width=photoTarget.height=1;
+}
+function choosePhotoSheet(img,file,session){
+  const view=makeCanvas(img,900);
+  photoTarget.width=view.width;photoTarget.height=view.height;
+  photoTarget.getContext('2d').drawImage(view,0,0);
+  photoTarget.hidden=false;
+  setStatus('Tap the middle of the complete copy you want to grade.');
+  photoTarget.onclick=async event=>{
+    if(session!==state.scanSession)return;
+    const box=photoTarget.getBoundingClientRect();
+    const focus={x:(event.clientX-box.left)/box.width,y:(event.clientY-box.top)/box.height};
+    const result=analyzeImage(img,{focus});
+    if(!result.ok){setStatus('Tap inside the four corners of one complete copy, or choose a closer photo.',true);return}
+    hidePhotoTarget();
+    await showScan(result.scan,file);
+  };
+}
 $('#photoInput').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
   e.target.value='';resetScan();
@@ -277,7 +299,15 @@ $('#photoInput').onchange=async e=>{
   try{
     const img=await blobToImage(file);if(session!==state.scanSession)return;
     const result=analyzeImage(img);
-    if(!result.ok){setStatus(scanMessages[result.reason],true);return}
+    if(!result.ok){
+      if(result.reason==='multiple-sheets')choosePhotoSheet(img,file,session);
+      else setStatus(scanMessages[result.reason],true);
+      return;
+    }
+    // A clipped neighbor may not have been identified. Confirm an off-center copy.
+    if(!containsGuide(result.markers,{x:result.work.width/2,y:result.work.height/2})){
+      choosePhotoSheet(img,file,session);return;
+    }
     await showScan(result.scan,file);
   }catch(error){
     if(session===state.scanSession)setStatus('This photo could not be read. Choose a clear photo of one complete sheet.',true);
@@ -351,6 +381,8 @@ async function startLiveScanner(){
     });
     if(session!==state.scanSession){stream.getTracks().forEach(t=>t.stop());return}
     state.stream=stream;
+    misses=0;highDetail=false;lastVideoTime=-1;
+    configureCamera(stream);
     const video=$('#video');video.srcObject=stream;await video.play();
     if(session!==state.scanSession)return;
     setCameraStatus(quiz.n<=30?'Aim the yellow guide at one copy. Keep its barcode visible.':'Keep the whole sheet and its barcode in view.');
@@ -360,9 +392,62 @@ async function startLiveScanner(){
     stopCamera();setStatus('The camera could not start. Check camera permission or choose an existing photo.',true);
   }
 }
-function scheduleLiveScan(delay=330){
+let frameId=null,lastVideoTime=-1,misses=0,highDetail=false;
+const light=$('#cameraLight');
+function configureCamera(stream){
+  const track=stream.getVideoTracks()[0];
+  let caps={};
+  try{caps=track.getCapabilities?.()||{}}catch{}
+  light.hidden=!caps.torch;
+  light.textContent='Light on';light.setAttribute('aria-pressed','false');
+  light.disabled=false;
+  light.onclick=async()=>{
+    const on=light.getAttribute('aria-pressed')!=='true';
+    light.disabled=true;
+    try{
+      await track.applyConstraints({advanced:[{torch:on}]});
+      if(state.stream!==stream)return;
+      state.liveFrames=[];
+      const lit=track.getSettings?.().torch??on;
+      light.setAttribute('aria-pressed',String(lit));
+      light.textContent=lit?'Light off':'Light on';
+    }catch{
+      if(state.stream===stream){light.hidden=true;setCameraStatus('Light unavailable. Try brighter, even lighting.')}
+    }finally{if(state.stream===stream)light.disabled=false}
+  };
+  const settings={};
+  for(const key of ['focusMode','exposureMode','whiteBalanceMode']){
+    if(caps[key]?.includes('continuous'))settings[key]='continuous';
+  }
+  if(Object.keys(settings).length)track.applyConstraints({advanced:[settings]}).catch(()=>{});
+  track.addEventListener('ended',()=>{
+    if(state.stream===stream){stopCamera();setStatus('Camera disconnected. Start another scan or choose a photo.',true)}
+  },{once:true});
+}
+function scheduleLiveScan(delay=215){
+  const session=state.scanSession,video=$('#video');
   clearTimeout(state.liveScanTimer);
-  if(state.stream)state.liveScanTimer=setTimeout(runLiveScanFrame,delay);
+  if(!state.stream)return;
+  // Count distinct delivered video frames, never repeated snapshots of a paused feed.
+  state.liveScanTimer=setTimeout(()=>{
+    if(session!==state.scanSession)return;
+    function next(time){
+      if(session!==state.scanSession)return;
+      frameId=null;
+      clearTimeout(state.liveScanTimer);
+      if(time===lastVideoTime){scheduleLiveScan(120);return}
+      lastVideoTime=time;
+      runLiveScanFrame();
+    }
+    if(video.requestVideoFrameCallback){
+      frameId=video.requestVideoFrameCallback((_,meta)=>next(meta.mediaTime));
+      state.liveScanTimer=setTimeout(()=>{
+        if(session!==state.scanSession)return;
+        state.liveFrames=[];clearLiveDetection();
+        setCameraStatus('Waiting for the camera. If the video stays paused, close and reopen the scanner.');
+      },2000);
+    }else next(video.currentTime);
+  },delay);
 }
 function liveGuideFocus(video){
   const view=video.getBoundingClientRect(),guide=$('#scannerGuide').getBoundingClientRect();
@@ -387,7 +472,7 @@ function confirmLiveRows(rows,frames){
     if(row.level!=='high')return;
     const observations=frames.map(f=>f.rows[i]);
     const agrees=observations.filter(r=>r.level==='high'&&r.answer===row.answer).length;
-    if(agrees<2 || observations.some(r=>(r.level==='high'||r.level==='multi')&&r.answer!==row.answer))row.level='low';
+    if(agrees!==frames.length)row.level='unstable';
   });
 }
 async function runLiveScanFrame(){
@@ -399,17 +484,21 @@ async function runLiveScanFrame(){
     const frame=document.createElement('canvas');
     frame.width=video.videoWidth;frame.height=video.videoHeight;
     frame.getContext('2d').drawImage(video,0,0);
-    const focus=liveGuideFocus(video),result=analyzeImage(frame,{silent:true,focus});
+    const focus=liveGuideFocus(video);
+    // A barcode on a small or distant sheet may disappear in the downscaled preview.
+    const full=highDetail||((misses%3===2)&&Math.max(frame.width,frame.height)>1080);
+    const result=analyzeImage(frame,{silent:!full,focus});
     if(!result.ok){
-      state.liveFrames=[];
+      state.liveFrames=[];misses++;highDetail=false;
       clearLiveDetection();setCameraStatus(scanMessages[result.reason]);scheduleLiveScan();return;
     }
+    misses=0;highDetail=full;
     drawLiveDetection(result);
     const reading=previewReading(result);
-    if(!sameLiveSheet(state.liveFrames[state.liveFrames.length-1],reading))state.liveFrames=[];
+    if(!state.liveFrames.every(other=>sameLiveSheet(other,reading)))state.liveFrames=[];
     state.liveFrames.push(reading);
-    if(state.liveFrames.length<3){setCameraStatus('Sheet found. Hold still…','found');scheduleLiveScan();return}
-    const final=analyzeImage(frame,{focus});
+    if(state.liveFrames.length<3){setCameraStatus('Hold still · '+state.liveFrames.length+' of 3 clear frames','found');scheduleLiveScan(145);return}
+    const final=full?result:analyzeImage(frame,{focus});
     if(!final.ok || !sameLiveSheet(reading,previewReading(final))){
       state.liveFrames=[];setCameraStatus('Move closer and hold the sheet steady.');scheduleLiveScan();return;
     }
@@ -418,7 +507,10 @@ async function runLiveScanFrame(){
     if(session!==state.scanSession)return;
     stopCamera();await showScan(final.scan,blob);
   }catch(error){
-    if(session===state.scanSession){setCameraStatus('Hold the sheet steady and try again.');scheduleLiveScan()}
+    if(session===state.scanSession){
+      state.liveFrames=[];clearLiveDetection();
+      setCameraStatus('Hold the sheet steady and try again.');scheduleLiveScan();
+    }
   }finally{
     if(session===state.scanSession)state.liveScanBusy=false;
   }
@@ -431,7 +523,7 @@ function stopCamera(){
   $('#video').srcObject=null;clearLiveDetection();closeCameraOverlay();
 }
 function resetScan(){
-  stopCamera();state.currentScan=null;
+  hidePhotoTarget();stopCamera();state.currentScan=null;
   $('#resultArea').replaceChildren();$('#resultCard').style.display='none';
 }
 
@@ -506,38 +598,52 @@ function printedComponents(image){
 }
 function markerCandidates(image,parts=printedComponents(image)){
   const side=Math.min(image.w,image.h);
-  return parts.filter(p=>Math.min(p.width,p.height)>=Math.max(5,side*.005)&&
-    Math.max(p.width,p.height)<=side*.12&&p.width/p.height>=.50&&p.width/p.height<=2&&p.fill>=.44).slice(0,32);
+  const candidates=parts.filter(p=>Math.min(p.width,p.height)>=Math.max(5,side*.005)&&
+    Math.max(p.width,p.height)<=side*.14&&p.width/p.height>=.42&&p.width/p.height<=2.4&&p.fill>=.40);
+  // Reserve space for small distant corners on a tilted sheet full of dark answers.
+  // A solid square fills its bounding box more completely than a round mark.
+  const pool=candidates.slice(0,26);
+  for(const p of candidates.slice(26,140)){
+    if(p.fill>.77)pool.push(p);
+    if(pool.length>=34)break;
+  }
+  return pool;
 }
 
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 
 function markerQuads(image,definitions,parts){
   const pool=markerCandidates(image,parts),ranked=definitions.map(()=>[]);
+  const area=image.w*image.h;
   for(let a=0;a<pool.length-3;a++)for(let b=a+1;b<pool.length-2;b++)
     for(let c=b+1;c<pool.length-1;c++)for(let d=c+1;d<pool.length;d++){
-      if(pool[d].count<pool[a].count*.27)break;
+      if(pool[d].count<pool[a].count*.083)break;
       const points=[pool[a],pool[b],pool[c],pool[d]];
       const cx=points.reduce((s,p)=>s+p.x,0)/4,cy=points.reduce((s,p)=>s+p.y,0)/4;
       points.sort((p,q)=>Math.atan2(p.y-cy,p.x-cx)-Math.atan2(q.y-cy,q.x-cx));
-      const sides=points.map((p,i)=>distance(p,points[(i+1)%4]));
-      const opposite=Math.min(sides[0],sides[2])/Math.max(sides[0],sides[2])*
-                     Math.min(sides[1],sides[3])/Math.max(sides[1],sides[3]);
-      if(opposite<.40)continue;
-      let twiceArea=0,convex=true;
+      // Each corner's projected square area changes with the local perspective.
+      // For a unit square mapped to this quad, the homogeneous denominator
+      // at each corner is proportional to the opposite triangle's double area.
+      const cross=[];
       for(let i=0;i<4;i++){
-        const p=points[i],q=points[(i+1)%4],r=points[(i+2)%4];
-        if((q.x-p.x)*(r.y-q.y)-(q.y-p.y)*(r.x-q.x)<=0){convex=false;break}
-        twiceArea+=p.x*q.y-p.y*q.x;
+        const p=points[i],q=points[(i+1)%4],r=points[(i+3)%4];
+        cross.push((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));
       }
-      if(!convex||twiceArea<image.w*image.h*.09)continue;
-      // Ratios of printed area to marker ink are stable across camera distance and rotation.
-      const ink=points.reduce((sum,p)=>sum+p.count,0)/4;
-      const density=twiceArea/(2*ink);
+      const fraction=(cross[0]+cross[2])/(2*area);
+      if(fraction<.045||Math.min(...cross)<.39*Math.max(...cross))continue;
+      let min=Infinity,max=0,sum=0;
+      for(let i=0;i<4;i++){
+        const opp=cross[(i+2)%4];
+        const scale=cross[i]*cross[(i+1)%4]*cross[(i+3)%4]/(opp*opp);
+        const ratio=scale/points[i].count;
+        min=Math.min(min,ratio);max=Math.max(max,ratio);sum+=ratio;
+      }
+      if(max>min*3.7)continue;
+      const density=sum/4,quality=1.2*min/max+.75*fraction;
       definitions.forEach((def,i)=>{
         const logError=Math.abs(Math.log(density/def.areaRatio));
         if(logError>.54)return;
-        const score=opposite+.45*(pool[d].count/pool[a].count)-2.6*logError;
+        const score=quality-2.4*logError;
         const list=ranked[i];
         if(list.length===10 && score<=list[9].score)return;
         list.push({points,score,cx,cy});
@@ -641,8 +747,8 @@ function readFormCode(image,H,code){
   const errors=values.filter((v,i)=>Number(v<boundary)!==FORM_CODE_BITS[i]).length;
   return errors<=2?{quality:(1-errors/values.length)*contrast(white,black)}:null;
 }
-function sizeCodeStatus(image,H,code,q){
-  const spec=sizeCodeSpec(code),expected=sizeCodeBits(q,code),values=stripeSamples(image,H,spec,expected.length);
+function sizeCodeStatus(image,H,code,q,offset=0){
+  const spec=sizeCodeSpec(code),expected=sizeCodeBits(q,code),values=stripeSamples(image,H,{...spec,x:spec.x+offset},expected.length);
   // Old v1.4 forms have plain paper here. New forms use a guard and complementary bit pairs.
   const range=Math.max(...values)-Math.min(...values);
   if(range<25)return 'absent';
@@ -671,8 +777,75 @@ function readRow(image,H,row){
   const [first,second]=ranked;
   if(first.ink<.07)return {answer:null,level:'blank'};
   if(second.ink>=.19)return {answer:'MULTI',level:'multi'};
-  const clear=first.ink>=.225 && second.ink<.095 && first.ink-second.ink>=.15;
+  let clear=first.ink>=.225 && second.ink<.095 && first.ink-second.ink>=.15;
+  // Older forms print letters in the disks. Only use a small central mark
+  // as a reason to review when the printed circles have empty centers.
+  if(clear&&row.emptyCenters){
+    for(const p of row){
+      if(p.label===first.label)continue;
+      let dark=0;
+      for(const dir of ringDirections){
+        const sample=t=>grayAt(image,H,p.x+p.r*t*dir.x,p.y+p.r*t*dir.y);
+        if(contrast(sample(1.33),sample(.28))>.16)dark++;
+      }
+      if(dark>=8||!printedCircle(image,H,p)){clear=false;break}
+    }
+  }
   return {answer:first.label,level:clear?'high':'low'};
+}
+
+// A slight bend can move the entire middle of a printed page relative to
+// its four corners. Align a row by its outlines, never by the key or the
+// darkest bubble. Bound the movement so it cannot jump into the next row.
+function alignRows(image,H,layout){
+  let dx=0,dy=0,lastX=null;
+  return layout.map(row=>{
+    const {r,x}=row[0],start=x!==lastX;
+    if(start){dx=0;dy=0;lastX=x}
+    let best=-Infinity,ox=0,oy=0;
+    function evaluate(fx,fy){
+      if(Math.abs(fx)>1.24||Math.abs(fy)>1.04)return;
+      let strength=0,weakest=1;
+      for(const p of row){
+        const u=p.x+fx*r,v=p.y+fy*r;
+        let edges=0;
+        for(let k=0;k<12;k+=2){
+          const a=ringDirections[k],rx=a.x*r,ry=a.y*r;
+          const outer=grayAt(image,H,u+rx*1.42,v+ry*1.42);
+          const inner=grayAt(image,H,u+rx*.57,v+ry*.57);
+          const rim=grayAt(image,H,u+rx,v+ry);
+          edges+=Math.min(.45,contrast(Math.min(inner,outer),rim));
+        }
+        strength+=edges/6;weakest=Math.min(weakest,edges/6);
+      }
+      // Ignore one possibly filled disk. Demand agreement across its neighbors.
+      const score=(strength-weakest)/(row.length-1)-.011*(fx*fx+fy*fy)
+        -(start ? .006 : .060)*((fx-dx)**2+(fy-dy)**2);
+      if(score>best){best=score;ox=fx;oy=fy}
+    }
+    evaluate(0,0);
+    const search=start?[-.96,-.64,-.32,0,.32,.64,.96]:[-.40,-.2,0,.2,.40];
+    for(const a of search)for(const b of search)evaluate(dx+a,dy+b);
+    const cx=ox,cy=oy;
+    for(const a of [-.1,0,.1])for(const b of [-.1,0,.1])evaluate(cx+a,cy+b);
+    if(best>.029){dx=ox;dy=oy}
+    return row.map(p=>({...p,x:p.x+r*dx,y:p.y+r*dy}));
+  });
+}
+// Search for a horizontal shift of the fixed barcode first. Both barcodes
+// must move together, and every bit of the size/style code must still match.
+function readHeader(image,H,code,q){
+  let best=null;
+  for(const step of code.format?[0,-.4,.4,-.8,.8,-1.2,1.2]:[0]){
+    const offset=step*code.module;
+    const shifted=offset?{...code,x:code.x+offset}:code;
+    const signature=readFormCode(image,H,shifted);
+    if(!signature)continue;
+    const status=sizeCodeStatus(image,H,code,q,offset);
+    if(status==='match')return {status,signature};
+    if(!best)best={status,signature};
+  }
+  return best;
 }
 
 function scanLayouts(q){
@@ -777,9 +950,14 @@ function fitsPrintedGrid(image,H,layout,minSupport){
   const support=gridSupport(image,H,layout);
   if(support<minSupport)return 0;
   // Require visible rings in each column, including at their bottom ends where drift is largest.
-  const columns=new Set(layout.map(row=>row[0].x));
-  for(const x of columns){
-    const group=layout.filter(row=>row[0].x===x);
+  const columns=[];
+  let previous=Infinity;
+  for(const row of layout){
+    if(row[0].y<=previous)columns.push([]);
+    columns[columns.length-1].push(row);
+    previous=row[0].y;
+  }
+  for(const group of columns){
     if(group.length && gridSupport(image,H,group.slice(-Math.max(2,Math.ceil(group.length/3))))<.50)return 0;
   }
   return support;
@@ -855,7 +1033,7 @@ function containsGuide(markers,point){
 }
 function locateForm(image,q,focus=null){
   const definitions=scanLayouts(q),parts=printedComponents(image),quads=markerQuads(image,definitions,parts);
-  let matches=[];let invalidSize=false,foundCode=false;
+  let matches=[];let invalidSize=false,foundCode=false,weakGrid=false;
   const point=focus&&{x:focus.x*image.w,y:focus.y*image.h};
   definitions.forEach((def,di)=>{
     const {template,layout,code}=def,src=template.markerCenters;
@@ -869,17 +1047,26 @@ function locateForm(image,q,focus=null){
         const H=homography(src,markers);if(!H)continue;
         let codeQuality=0,sizeStatus='absent';
         if(code){
-          const signature=readFormCode(image,H,code);
-          if(!signature)continue;
+          const header=readHeader(image,H,code,q);
+          if(!header)continue;
+          const {signature,status}=header;
           foundCode=true;
-          sizeStatus=sizeCodeStatus(image,H,code,q);
+          sizeStatus=status;
           if(sizeStatus==='mismatch'){invalidSize=true;continue}
           if(code.format&&sizeStatus!=='match')continue;
           codeQuality=signature.quality;
         }else if(foundCode)continue;
-        const support=gridSupport(image,H,layout);
-        if(support<(code ? .72 : .80))continue;
-        matches.push({def,markers,H,sizeStatus,cx:quad.cx,cy:quad.cy,score:support+.08*quad.score+codeQuality});
+        let support=gridSupport(image,H,layout),aligned=layout;
+        if(code?.format&&sizeStatus==='match'&&support<.96){
+          const adjusted=alignRows(image,H,layout);
+          const improved=gridSupport(image,H,adjusted);
+          if(improved>support){support=improved;aligned=adjusted}
+        }
+        if(support<(code ? .72 : .80)){
+          if(sizeStatus==='match')weakGrid=true;
+          continue;
+        }
+        matches.push({def:{...def,layout:aligned},markers,H,sizeStatus,cx:quad.cx,cy:quad.cy,score:support+.08*quad.score+codeQuality});
       }
     }
   });
@@ -889,6 +1076,7 @@ function locateForm(image,q,focus=null){
       matches.push(...recovered.matches);invalidSize=invalidSize||recovered.wrongSize;
     }
   }
+  if(weakGrid&&!matches.length)return {ok:false,reason:'focus'};
   if(invalidSize&&!matches.length)return {ok:false,reason:'layout'};
   if(point && matches.length){
     matches=matches.filter(m=>containsGuide(m.markers,point));
@@ -909,28 +1097,41 @@ function locateForm(image,q,focus=null){
   }
   if(best.sizeStatus==='absent'&&extraBubbles(image,best.H,best.def,q))return {ok:false,reason:'layout'};
   const {layout}=best.def;
-  for(const row of [layout[0],layout[layout.length-1]]){
-    const p=row[0],center=mapH(best.H,p.x,p.y);
+  for(const row of layout)for(const p of [row[0],row[row.length-1]]){
+    const center=mapH(best.H,p.x,p.y);
     if(Math.min(distance(center,mapH(best.H,p.x+p.r,p.y)),distance(center,mapH(best.H,p.x,p.y+p.r)))<3){
       return {ok:false,reason:'small'};
     }
+  }
+  if(best.def.code?.format){
+    for(const row of layout)row.emptyCenters=true;
   }
   return {ok:true,...best};
 }
 const scanMessages={
   'no-key':'Record the answer key before scanning.',
+  dark:'Too dark. Add light and keep your phone’s shadow off the bubbles.',
+  focus:'Code found. Flatten the page, move out of glare and hold still to focus.',
   markers:'Keep all four black squares visible and move closer to one sheet.',
   small:'Move closer so individual bubbles are clear. Keep the four squares in view.',
   aim:'Center the yellow guide on the copy you want to scan.',
   alignment:'Keep the printed barcode and all the bubbles in view. Hold steady or use a photo.',
   layout:'Check the quiz length and answer choices. Keep the printed form code clear when you retake the photo.',
-  'multiple-sheets':'Multiple answer sheets are visible. Crop the photo to the copy you want to grade.'
+  'multiple-sheets':'Center the guide on one copy, keeping the other copies outside the guide.'
 };
 function analyzeImage(img,{silent=false,focus=null,quiz=getQuiz($('#scanQuiz').value)}={}){
   if(quiz.key.every(x=>!x))return {ok:false,reason:'no-key'};
   const work=makeCanvas(img,silent?1080:1650),ctx=work.getContext('2d',{willReadFrequently:true});
   const image=grayscale(ctx.getImageData(0,0,work.width,work.height));
-  const found=locateForm(image,quiz,focus);if(!found.ok)return found;
+  const found=locateForm(image,quiz,focus);
+  if(!found.ok){
+    if(found.reason==='markers'||found.reason==='alignment'){
+      let brightest=0;
+      for(let i=0;i<image.pixels.length;i+=59)brightest=Math.max(brightest,image.pixels[i]);
+      if(brightest<90)return {ok:false,reason:'dark'};
+    }
+    return found;
+  }
   const {def,markers,H}=found,confidence=def.layout.map(row=>readRow(image,H,row));
   const scan={quizId:quiz.id,quiz:{...quiz,key:quiz.key.slice()},answers:confidence.map(r=>r.answer),confidence,H,layout:def.layout,work,layoutMode:def.mode};
   const codeRect=def.code?{x:def.code.x-3,y:def.code.y-3,w:FORM_CODE_BITS.length*def.code.module+6,h:def.code.h+6}:null;
@@ -949,7 +1150,7 @@ async function showScan(scan,blob){
   if(state.currentScan===scan)$('#resultCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function pendingItems(scan){
-  const key=getQuiz(scan.quizId).key;
+  const key=scan.quiz.key;
   return scan.confidence.flatMap((r,i)=>key[i] && r.level!=='high' && !r.reviewed ? [i] : []);
 }
 function drawItemCrop(canvas,scan,index){
@@ -976,7 +1177,7 @@ function gradeCurrent(){
 function renderResult(){
   const scan=state.currentScan;if(!scan)return;
   const g=gradeCurrent(),pending=pendingItems(scan),i=pending[0],letters=quizLetters(g.q);
-  const reasons={blank:'No clear mark',multi:'More than one mark',low:'Faint or uncertain mark'};
+  const reasons={unstable:'The camera readings differed',blank:'No clear mark',multi:'More than one mark',low:'Faint or uncertain mark'};
   const decisionButtons=[...letters,'Blank','Multiple'];
   const review=pending.length?`
     <div class="scan-review">
