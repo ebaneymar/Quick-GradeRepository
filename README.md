@@ -1,8 +1,10 @@
 # TSEKSUHA for Android
 
-[Download TSEKSUHA 1.9.0](https://ebaneymar.github.io/Quick-GradeRepository/android/TSEKSUHA-1.9.0.apk) for Android 8 or later with an up-to-date Android System WebView. Install over TSEKSUHA 1.8.0 or QuickGrade Teacher 1.7.0 to retain local accounts and grades.
+[Download TSEKSUHA 1.9.1](https://ebaneymar.github.io/Quick-GradeRepository/android/TSEKSUHA-1.9.1.apk) for Android 8 or later with an up-to-date Android System WebView. Install over TSEKSUHA 1.9.0, 1.8.0 or QuickGrade Teacher 1.7.0 to retain local accounts and grades.
 
 Choose **Sheets → Print layout**. A4 Standard (5.5 mm) and Large (6.5 mm) print two portrait copies up to 30 questions, then one full page up to 60. A4 Economy prints four copies for 10 or 15 questions. Use actual size and cut the dashed lines. Scan one copy with all four squares visible. Version 1.9 recognizes all three layouts and older Short bond sheets. Use Short bond · Classic for phones running 1.8.0.
+
+For a live scan, center a single copy and keep all four black squares in view. The scanner compares three separate video frames and pauses for review if marks disagree. If available, use **Light on** in dim conditions. Move the light away from shiny patches. In a photo with multiple copies, tap inside the one to grade. Check highlighted rows before saving. A sharply bent page, missing code or clipped corner may need a new photo.
 
 Use **Master account** to activate this device with your private GitHub master key. Select **Manage teachers** to issue a signed invitation. Teachers select **Use invitation**, paste their link and enter their temporary password. Each device keeps its own records. Use **Export backup** and **Import backup** to transfer them.
 
